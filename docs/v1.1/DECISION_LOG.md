@@ -287,4 +287,3 @@ Evaluation fails reproducibility or new model behavior changes materially.
 
 ### Evidence
 See [comparative research](RESEARCH.md).
-

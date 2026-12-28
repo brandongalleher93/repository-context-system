@@ -33,6 +33,6 @@ Compare the candidate head against v1.0 at `12fb0e8ba106c2630a95e959e4342e50a55e
 
 ## Environment evidence
 
-The [suite](../../README.md) passed 27 tests without skips on Linux x86-64 under CPython 3.11.18, 3.12.14 and 3.13.5. These runs used a local filesystem with hard links, case-distinct names, FIFOs and symlinks. The Windows reparse attribute was mocked. Decomposed Unicode entries and CRLF were tested on Linux.
+The [suite](../../README.md) passed 27 tests without skips on Linux x86-64 under CPython 3.11.18, 3.12.14 and 3.13.5. These runs used a local filesystem with hard links, case-distinct names, FIFOs and symlinks. The synthetic display assertion also passed under Python 3.12 for all eight combinations of routing, conflict and roadmap location. This checks fixture behavior only. The Windows reparse attribute was mocked. Decomposed Unicode entries and CRLF were tested on Linux.
 
 Native Windows and macOS remain unverified. Repeat the suite from a full clone on NTFS and APFS (on Windows use `py -3.12 -I -B -m unittest discover -s tools -v`). Record commit, OS, Python, volume, case sensitivity, results and skips. Exercise actual junctions and symlink privileges, Unicode normalization and hard-link publication in disposable copies. Confirm an unavailable feature fails safely. A skip or a simulated attribute cannot establish native support.
