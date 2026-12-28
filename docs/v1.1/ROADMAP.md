@@ -15,7 +15,7 @@
 - Dependencies: M00.
 - Related: DEC-RCS-003/004/007/010; REQ-RCS-001/002/003/004.
 
-The owner-requested M02/M03 prototype is available for review. Status tracks milestone acceptance. Dependency and independent review gates remain open.
+The M02/M03 prototype and M04 fixture inputs are available for [independent review](REVIEW_BRIEF.md). Status tracks milestone acceptance. Dependency and independent review gates remain open.
 
 ## M02 — Evidence-backed system mapping
 - Status: PROPOSED

@@ -2,8 +2,11 @@
 import argparse
 import hashlib
 import json
+import io
 import os
 import re
+import stat
+import sys
 import tempfile
 import unicodedata
 from pathlib import Path
@@ -27,29 +30,60 @@ def strings(values):
     return isinstance(values, list) and all(type(v) is str and v.strip() for v in values)
 
 
-def resolve(root, name, parent=Path("."), output=False):
-    """Walk exact directory entries. Never normalize away an unchecked component."""
-    require(type(name) is str and not re.search(r'[\\:#?%\x00-\x1f]', name), "unsafe path")
-    parts = list(parent.parts)
-    components = name.split("/")
-    fold = lambda s: unicodedata.normalize("NFC", s).casefold()
-    for i, part in enumerate(components):
-        if part == ".." and parts and i < len(components) - 1:
-            parts.pop()
+def portable_parts(name, *, relative):
+    """Use the same grammar before any host-specific path parsing."""
+    require(isinstance(name, str) and name.isprintable() and name == unicodedata.normalize("NFC", name)
+            and not re.search(r'[\\:"<>|*?#%]', name), "unsafe path")
+    parts = name.split("/")
+    for i, part in enumerate(parts):
+        if relative and part == ".." and i + 1 < len(parts):
             continue
-        require(part and not part.endswith((" ", ".")) and fold(part) != ".git", "unsafe path")
-        folder = root.joinpath(*parts)
-        matches = [p.name for p in folder.iterdir() if fold(p.name) == fold(part)]
-        if output and not matches and i == len(components) - 1:
+        stem = part.partition(".")[0].rstrip().upper()
+        require(part and not part.endswith((" ", ".")) and part.casefold() != ".git"
+                and not re.fullmatch(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:LPT|COM)[1-9¹²³]", stem),
+                "unsafe path component")
+    return parts
+
+
+def resolve(root, name, parent=None, *, output=False):
+    """Walk exact entries under a trusted, stable local root, including before .."""
+    parts = portable_parts(name, relative=parent is not None)
+    folder = root if parent is None else parent
+    for i, part in enumerate(parts):
+        if part == "..":
+            require(folder != root, "path escapes root")
+            folder = folder.parent
+            continue
+        last = i == len(parts) - 1
+        matches = [p for p in folder.iterdir()
+                   if unicodedata.normalize("NFC", p.name).casefold() == part.casefold()]
+        if output and last and not matches:
             return folder / part
-        require(matches == [part], f"missing, ambiguous or wrong case: {name}")
-        parts.append(part)
-        path = root.joinpath(*parts)
-        require(not path.is_symlink() and not os.path.ismount(path), "indirect path")
-        if i < len(components) - 1:
-            require(path.is_dir(), "expected directory")
-    require(path.is_file() and (output or path != root / INDEX), "invalid input")
-    return path
+        require(len(matches) == 1 and unicodedata.normalize("NFC", matches[0].name) == part,
+                f"missing, ambiguous or wrong case: {name}")
+        path = matches[0]
+        info = path.lstat()
+        require(not stat.S_ISLNK(info.st_mode)
+                and not (getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+                and not os.path.ismount(path), "indirect path")
+        if last:
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "expected unaliased regular file")
+            require(output or path != root / INDEX, "generated input")
+            return path
+        require(stat.S_ISDIR(info.st_mode), "expected directory")
+        folder = path
+
+
+def publish(dest, data):
+    """Close before linking on Windows. No overwrite or copy fallback."""
+    require(not os.path.lexists(dest), "index already exists")
+    staged = tempfile.NamedTemporaryFile(dir=dest.parent, delete=False)
+    try:
+        with staged:
+            staged.write(data)
+        os.link(staged.name, dest)
+    finally:
+        os.unlink(staged.name)
 
 
 def fields(obj, required, optional=""):
@@ -62,8 +96,9 @@ def fields(obj, required, optional=""):
 
 
 def validate(root, mode):
-    require(os.name == "posix", "requires POSIX filesystem semantics")
-    config = json.loads(resolve(root, CONFIG).read_text("utf8"), object_pairs_hook=unique)
+    require(sys.version_info >= (3, 11), "Python 3.11+ required")
+    require(os.name in ("posix", "nt") and root.is_dir(), "expected local project directory")
+    config = json.loads(resolve(root, CONFIG).read_text("utf-8-sig"), object_pairs_hook=unique)
     fields(config, "docs", "statuses budget index")
     docs = config["docs"]
     statuses = config.get("statuses", {})
@@ -74,15 +109,19 @@ def validate(root, mode):
     if "budget" in config:
         require(type(budget) is int and budget > 0, "invalid byte budget")
     require(type(config.get("index", False)) is bool, "invalid index flag")
+    if mode == "create":
+        require(config.get("index"), "index disabled")
     records, references, errors, seen = {}, [], [], set()
 
     def evidence(item, location):
         fields(item, "path locator sha256")
         source = resolve(root, item["path"])
-        require(source != root / CONFIG and source.relative_to(root).as_posix() not in docs,
+        require(source != root / CONFIG and item["path"] not in docs,
                 "cite independent source")
         require(re.fullmatch("[a-f0-9]{64}", item["sha256"]), "invalid revision")
-        if hashlib.sha256(source.read_bytes()).hexdigest() != item["sha256"]:
+        with source.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if digest != item["sha256"]:
             errors.append(f"{location} stale evidence {item['path']}")
 
     def record(row, location):
@@ -109,8 +148,10 @@ def validate(root, mode):
                     evidence(edge["evidence"], location)
                 references.append((location, edge["to"], "entity", certain))
         else:
-            extra = " decision context alternatives rationale tradeoffs consequences revisit" if kind == "decision" else ""
-            fields(row, "kind id status" + extra, "refs milestone")
+            required = "kind id status"
+            if kind == "decision":
+                required += " decision context alternatives rationale tradeoffs consequences revisit"
+            fields(row, required, "refs milestone")
             require(row["status"] in statuses.get(kind, []), "unknown kind/status")
             if "milestone" in row:
                 references.append((location, row["milestone"], "milestone", False))
@@ -122,37 +163,47 @@ def validate(root, mode):
 
     for name in docs:
         path = resolve(root, name)
-        require(name.endswith(".md") and path.relative_to(root).as_posix() == name
-                and name not in seen, "expected distinct canonical Markdown paths")
+        require(name.endswith(".md") and name not in seen, "expected distinct canonical Markdown paths")
         seen.add(name)
         data = path.read_bytes()
         print(name, len(data), "bytes", "over advisory budget" if budget and len(data) > budget else "")
         fence = None
-        for number, line in enumerate(data.decode("utf8").splitlines(), 1):
+        lines = io.StringIO(data.decode("utf-8-sig"), newline=None)
+        for number, line in enumerate(lines, 1):
+            line = line.rstrip("\n")
             loc = f"{name}:{number}"
             if fence:
                 if re.fullmatch(fence[0] + "{" + str(len(fence)) + ",}", line.strip()):
                     fence = None
                 continue
             if match := re.match(r"^ *(\x60{3,}|~{3,})", line):
+                print(loc, "fenced example skipped")
                 fence = match[1]
             elif line.startswith("@rcs "):
                 print("record", loc)
-                record(json.loads(line[5:], object_pairs_hook=unique), loc)
+                try:
+                    record(json.loads(line[5:], object_pairs_hook=unique), loc)
+                except ValueError as exc:
+                    raise ValueError(f"{loc} {exc}") from exc
             elif line.lstrip().startswith("@rcs"):
                 raise ValueError(f"{loc} unsupported directive")
             else:
-                for target in re.findall(r"\]\(([^()]*)\)", line):
+                targets = re.findall(r"\]\(([^()]*)\)", line)
+                if line.count("](") != len(targets) or re.search(
+                        r"\]\s*\[|^ *\[.*\]:|<(?:a|img)\b|\]\s+\(", line, re.I):
+                    raise ValueError(f"{loc} unsupported link")
+                for target in targets:
                     if target.startswith(("https://", "http://")):
                         print(loc, "external URL skipped")
                     else:
-                        resolve(root, target, path.relative_to(root).parent)
-                if line.count("](") != len(re.findall(r"\]\(([^()]*)\)", line)) or re.search(
-                        r"\]\[|^ *\[.*\]:", line):
-                    raise ValueError(f"{loc} unsupported link")
+                        try:
+                            resolve(root, target, path.parent)
+                        except ValueError as exc:
+                            raise ValueError(f"{loc} {exc}") from exc
         require(not fence, "unclosed code fence")
 
     for loc, key, kind, certain in references:
+        require(re.fullmatch("[A-Za-z0-9_-]+", key), f"{loc} malformed reference")
         target, _ = records.get(key, ({}, None))
         if not target or (kind and target["kind"] != kind) or (
                 certain and target.get("verification") != "verified"):
@@ -162,31 +213,29 @@ def validate(root, mode):
         return 1
     if config.get("index"):
         require(records, "no IDs to index")
-        data = ("# Generated by RCS: ID\tkind\tsource\n" + "".join(
-            f"{key}\t{row['kind']}\t{loc}\n" for key, (row, loc) in sorted(records.items())
-        )).encode()
+        rows = [f"{key}\t{row['kind']}\t{loc}\n" for key, (row, loc) in sorted(records.items())]
+        data = ("# Generated by RCS: ID\tkind\tsource\n" + "".join(rows)).encode("utf8")
         dest = resolve(root, INDEX, output=True)
         if mode == "create":
-            with tempfile.NamedTemporaryFile(dir=root) as tmp:
-                tmp.write(data)
-                tmp.flush()
-                os.link(tmp.name, dest)
-        elif not dest.exists() or dest.read_bytes() != data:
+            publish(dest, data)
+        elif not dest.exists() or dest.stat().st_size != len(data) or dest.read_bytes() != data:
             print("missing or stale", INDEX)
             return 1
-    else:
-        require(mode != "create", "index disabled")
-    print("checked configured subset only; prose, evidence meaning and approvals unchecked")
+    print("checked configured subset only; other Markdown, prose, evidence meaning and approvals unchecked")
     return 0
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("mode", choices=["check", "create"], nargs="?", default="check")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
     try:
         raise SystemExit(validate(args.root.resolve(strict=True), args.mode))
-    except (OSError, ValueError, RecursionError) as exc:
-        print("incomplete:", exc)
+    except OSError as exc:
+        print("incomplete: filesystem error", exc.errno)
+        raise SystemExit(2)
+    except (ValueError, RuntimeError) as exc:
+        print("incomplete:", str(exc) if str(exc).isprintable() else ascii(str(exc)))
         raise SystemExit(2)

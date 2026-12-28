@@ -3,7 +3,9 @@
 RCS is a reusable context architecture for software repositories used with capable coding agents. It keeps durable project knowledge in Git and uses a small router plus current-state file to progressively disclose the right requirements, architecture, decisions, risks, research, code, and tests for the task at hand.
 
 ## v1.1 review candidate
-This branch proposes backwards-compatible scoped context and integrity capabilities. The optional checker is experimental. v1.0 remains released on main. Begin review with [the candidate charter](docs/v1.1/PROJECT_CHARTER.md), [decision register](docs/v1.1/DECISION_LOG.md), [roadmap](docs/v1.1/ROADMAP.md), and [risk register](docs/v1.1/RISK_REGISTER.md). Core needs no configuration. For repeated routing misses, try the [scoped guide](guides/SCOPED_CONTEXT_GUIDE.md). For recurring reference drift, see the [checker and limits](docs/v1.1/TOOLING_AND_EVALUATION.md). Run the isolated fixture suite with `python3 -I tools/test_rcs.py` on Linux.
+This branch proposes backwards-compatible scoped context and integrity capabilities. The optional checker is experimental. v1.0 remains released on main. Begin review with [the candidate charter](docs/v1.1/PROJECT_CHARTER.md), [decision register](docs/v1.1/DECISION_LOG.md), [roadmap](docs/v1.1/ROADMAP.md), and [risk register](docs/v1.1/RISK_REGISTER.md). Core needs no configuration. For repeated routing misses, try the [scoped guide](guides/SCOPED_CONTEXT_GUIDE.md). For recurring reference drift, see the [checker and limits](docs/v1.1/TOOLING_AND_EVALUATION.md). See the [review brief and verification matrix](docs/v1.1/REVIEW_BRIEF.md) for coverage and open gates.
+
+From a trusted full clone, run `python3 -I -B -m unittest discover -s tools -v` with Python 3.11+ and Git. The compatibility tests read the pinned v1.0 commit. Adopters need neither a root configuration nor these tests to use Core.
 
 ## Start Here
 1. Read [RCS_SPECIFICATION.md](RCS_SPECIFICATION.md).

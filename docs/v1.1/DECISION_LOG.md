@@ -248,7 +248,7 @@ Profiles communicate expectations without imposing empty scaffolding.
 Profiles could become fuzzy or over-prescriptive.
 
 ### Consequences
-Record profile and capabilities in root router, no required migration or weakening of governance.
+Core is implicit. Record adopted extensions and their profile in the root router. No required migration or weakening of governance.
 
 ### Revisit when
 Profiles cease to reflect practical project needs.

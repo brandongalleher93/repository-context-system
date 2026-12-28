@@ -33,7 +33,7 @@ Source code, tests, scripts, configuration, fixtures, generated outputs, and pro
 - **Core:** the v1.0 router, state, project documentation as needed, and work. No new directories or tooling required. Existing compliant v1.0 projects may remain Core.
 - **Extended:** Core plus selected scoped context contracts and optional generated indexes when root routing is stretched.
 - **Advanced:** Extended plus evidence-backed system relationships where impact discovery warrants them, and optional reproducible integrity tools. Tools do not replace engineering checks.
-A repository declares its selected profile and any explicitly adopted optional capabilities in its root router. Changing profiles does not change approval boundaries; no empty folders or artificial hierarchy are required.
+Core is implicit when no profile is declared. Existing v1.0 projects need no edits. Declare optional capabilities and the chosen Extended or Advanced profile in the root router when adopting them. Changing profiles does not change approval boundaries; no empty folders or artificial hierarchy are required.
 
 ## Recommended Structure
 ```text
@@ -59,7 +59,7 @@ Not every project needs every document.
 Mandatory platform, safety, and security constraints are hard boundaries. No human, global, session, or repository instruction may override them. Within those boundaries, use this precedence for intended project behavior:
 1. Global agent governance.
 2. Current explicit human project instruction.
-3. Project `AGENTS.md`, including subordinate routing contracts within their declared scope. Local contracts may tighten implementation constraints consistently with approved intent but may not override root rules, approvals, or higher authority. Conflicting or overlapping contracts must be reconciled before affected edits.
+3. Project `AGENTS.md`, including subordinate routing contracts within their declared scope. Local contracts inherit all parent restrictions. They may tighten implementation constraints consistently with approved intent but may not override root rules, approvals, approved requirements or decisions, or higher authority. Conflicting or overlapping contracts must be reconciled before affected edits.
 4. Approved requirements and decisions.
 5. Approved architecture.
 6. Project state and roadmap.

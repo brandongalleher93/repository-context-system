@@ -9,7 +9,7 @@
 ## First-order relationships
 | Direction | Related ID or source | Relationship | Evidence | Confidence |
 |---|---|---|---|---|
-| inbound / outbound | [ID/path] | [calls / reads / writes / publishes / consumes / shared contract] | [path + symbol] | [verified / inferred / unknown] |
+| inbound / outbound | [ID/path] | [calls / reads / writes / publishes / consumes / shared contract] | [path + symbol/lines + revision for verified edges] | [verified / inferred / unknown] |
 
 ## Change impact
 - Likely affected tests / boundaries:

@@ -1,10 +1,19 @@
+import contextlib
 import hashlib
+import io
 import json
+import os
+import runpy
+import stat
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+
+CLI = Path(__file__).resolve().with_name("rcs.py")
+PILOT = runpy.run_path(str(CLI))
 
 
 class Pilot(unittest.TestCase):
@@ -39,11 +48,13 @@ class Pilot(unittest.TestCase):
     def save(self, link="[root](../AGENTS.md)"):
         (self.root / "rcs.json").write_text(json.dumps(self.config))
         (self.docs / "CONTEXT.md").write_text(link + "\n" + "".join(
-            "@rcs " + json.dumps(row) + "\n" for row in self.rows))
+            "@rcs " + json.dumps(row) + "\n" for row in self.rows), encoding="utf8")
 
-    def check(self, expected=0, mode="check"):
-        result = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("rcs.py")),
-                                 mode, "--root", self.root], capture_output=True, text=True)
+    def check(self, expected=0, mode=None):
+        result = subprocess.run([sys.executable, "-I", str(CLI),
+                                 *([mode] if mode else []), "--root", self.root],
+                                capture_output=True, encoding="utf8", timeout=15, cwd=self.root.parent)
+        self.assertNotIn("Traceback", result.stderr)
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result.stdout
 
@@ -67,15 +78,18 @@ class Pilot(unittest.TestCase):
         self.assertIn("stale evidence", self.check(1))
 
     def test_paths(self):
-        outside = self.root.parent / "outside"
-        outside.write_text("protected")
-        (self.root / "alias").symlink_to(outside)
-        for path in ["../../outside", "../alias", "../agents.md", "/etc/passwd", "absent", "#anchor"]:
+        for path in ["../../outside", "../agents.md", "/etc/passwd", "absent", "#anchor",
+                     "../.git/config", "../services/../missing", "../api.py/../api.py",
+                     "CON.txt", "../rcs-index.tsv", ".", ""]:
             self.save("[x](" + path + ")")
             self.check(2)
-        self.save()
-        (self.root / "agents.md").touch()
-        self.check(2)
+
+    def test_case_collision(self):
+        other = self.root / "agents.md"
+        if other.exists():
+            self.skipTest("case-insensitive volume")
+        other.touch()
+        self.assertIn("ambiguous", self.check(2))
 
     def test_coverage(self):
         self.save("```md\n[example](missing)\n```")
@@ -105,9 +119,199 @@ class Pilot(unittest.TestCase):
         self.check(1)
         self.check(2, "create")
         self.assertEqual(index.read_text(), "human")
-        index.unlink()
-        index.symlink_to(self.root / "AGENTS.md")
+        self.assertEqual([row.split(b"\t")[0] for row in first.splitlines()[1:]],
+                         [b"D1", b"M1", b"api", b"store", b"web"])
+        self.assertNotIn(b"\r", first)
+        index.write_bytes(first)
         self.check(2, "create")
+        self.assertEqual(first, index.read_bytes())
+        self.save("extra line\n[root](../AGENTS.md)")
+        self.assertIn("stale", self.check(1))
+        self.save("[input](../rcs-index.tsv)")
+        self.assertIn("generated input", self.check(2))
+
+
+    def test_portable_grammar(self):
+        for bad in ["/a", "C:/a", "C:a", "//host/share", r"\\host\share", r"dir\a",
+                    "a:b", "a.", "a ", "a\t", "a\x00", ".GIT/config", "a//b", "./a",
+                    "a/../b", "%2e%2e/a", "a?b", "a#b", "a|b", "a*", "NUL", "aux.md",
+                    "Com1.log", "lpt².txt", "conout$", "prn .txt", "e\u0301.md"]:
+            with self.subTest(path=bad), self.assertRaises(ValueError):
+                PILOT["portable_parts"](bad, relative=False)
+
+    def test_unicode_bom_and_line_endings(self):
+        name = "Café 資料.md"
+        self.config["docs"].append(name)
+        self.save(f"[read](../{name})")
+        # Simulate a filesystem returning decomposed entries.
+        path = self.root / name.replace("é", "e\u0301")
+        path.write_bytes(b"\xef\xbb\xbf@rcs {}\r\n")
+        self.assertIn(name + ":1", self.check(2))
+        path.write_bytes(b"\xef\xbb\xbf[back](AGENTS.md)\r\n")
+        self.assertIn(name, self.check())
+        path.write_bytes(b"\xff")
+        self.check(2)
+
+    def test_no_side_effects(self):
+        self.save("[outside](https://example.invalid)\n```sh\ntouch surprise\n```")
+        def snapshot():
+            return {f: (f.stat().st_mtime_ns, f.read_bytes() if f.is_file() else None)
+                    for f in self.root.parent.rglob("*")}
+        before = snapshot()
+        out = self.check()
+        self.assertIn("external URL skipped", out)
+        self.assertEqual(out, self.check(mode="check"))
+        self.assertEqual(before, snapshot())
+
+    def test_inert_content(self):
+        self.save("[outside](https://example.invalid)\n```sh\ntouch surprise\n```")
+        with (mock.patch("socket.socket", side_effect=AssertionError),
+              mock.patch("socket.getaddrinfo", side_effect=AssertionError),
+              mock.patch("subprocess.Popen", side_effect=AssertionError),
+              mock.patch("os.system", side_effect=AssertionError),
+              contextlib.redirect_stdout(io.StringIO())):
+            self.assertEqual(PILOT["validate"](self.root, "check"), 0)
+
+    def test_reparse_attribute(self):
+        info = mock.Mock(st_mode=stat.S_IFDIR, st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)
+        with mock.patch.object(Path, "lstat", return_value=info):
+            with self.assertRaisesRegex(ValueError, "indirect"):
+                PILOT["resolve"](self.root, "services/CONTEXT.md")
+
+    def test_bad_config(self):
+        config = self.root / "rcs.json"
+        for raw in ['{}', '[]', '{', '{"docs":[],"docs":["AGENTS.md"]}',
+                    '{"docs":["AGENTS.md"],"index":"AGENTS.md"}',
+                    '{"docs":["AGENTS.md"],"budget":true}',
+                    '{"docs":["AGENTS.md"],"status":{}}',
+                    '{"docs":["AGENTS.md","AGENTS.md"]}']:
+            with self.subTest(raw=raw):
+                config.write_text(raw)
+                self.check(2)
+
+    def test_records(self):
+        for line in ['@rcs {', '@rcs []', '@rcs {"id":"x","id":"y"}', ' @rcs {}',
+                     '@rcs', '@rcs {"kind":"milestone","id":"M2","status":"active","typo":"x"}',
+                     '[broken](a(b))', '<img src="missing">', '~~~', '[bad](a\n.md)']:
+            with self.subTest(line=line):
+                self.save(line)
+                self.assertIn("CONTEXT.md", self.check(2))
+        self.save("~~~~md\n@rcs {}\n~~~\n[broken](bad)\n~~~~")
+        self.assertIn("fenced example skipped", self.check())
+
+    def test_forward_and_cross_document_ids(self):
+        self.config["statuses"].update(requirement=["approved"], risk=["open"])
+        self.rows.append(dict(kind="risk", status="open", id="K1", refs=["R1"]))
+        self.save()
+        state = self.root / "State file.md"
+        state.write_text('@rcs {"kind":"requirement","id":"R1","status":"approved","refs":["K1"]}')
+        self.check()
+        state.write_text('@rcs {"kind":"requirement","id":"K1","status":"approved"}')
+        self.assertIn("duplicate", self.check(2))
+        self.rows[-1]["refs"] = ["K1\n"]
+        state.write_text("plain text")
+        self.save()
+        self.assertIn("malformed reference", self.check(2))
+
+    def test_unverified_targets(self):
+        target = self.rows[2]
+        del target["evidence"]
+        self.save()
+        self.check(2)
+        target.update(verification="stale")
+        self.save()
+        self.assertIn("incompatible", self.check(1))
+        self.rows[3]["edges"][0] = dict(to="store", confidence="unknown", relation="imports")
+        for reality in ("planned", "retired", "unknown"):
+            target.update(reality=reality, verification="unverified")
+            self.save()
+            self.assertIn("review sources", self.check())
+
+    def test_independent_edge_proof(self):
+        edge = self.rows[-1]["edges"][0]
+        edge["evidence"] = dict(edge["evidence"], sha256="0"*64)
+        self.save()
+        self.assertIn("stale evidence", self.check(1))
+        for key, value in [("locator", ""), ("sha256", "bad"), ("path", "AGENTS.md"),
+                           ("path", "rcs.json"), ("path", "../secret"), ("path", "missing")]:
+            edge["evidence"] = dict(self.rows[-1]["evidence"], **{key: value})
+            self.save()
+            self.check(2)
+
+    def test_symlink_boundaries(self):
+        outside = self.root.parent / "outside"
+        outside.write_text("protected")
+        self.config["index"] = True
+        self.save()
+        index = self.root / "rcs-index.tsv"
+        try:
+            index.symlink_to(outside)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        self.check(2, "create")
+        self.assertEqual(outside.read_text(), "protected")
+        index.unlink()
+        (self.root / "alias").symlink_to(self.root.parent, target_is_directory=True)
+        self.save("[alias](../alias/outside)")
+        self.assertIn("indirect path", self.check(2))
+        self.save()
+        for name in ("api.py", "State file.md", "rcs.json"):
+            path = self.root / name
+            data = path.read_bytes()
+            path.unlink()
+            path.symlink_to(outside)
+            self.assertIn("indirect path", self.check(2, "create"))
+            path.unlink()
+            path.write_bytes(data)
+        self.assertFalse(index.exists())
+
+    def test_hardlinks(self):
+        os.link(self.root / "api.py", self.root.parent / "other")
+        self.assertIn("unaliased", self.check(2))
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires FIFO support")
+    def test_special_file(self):
+        os.mkfifo(self.root / "pipe")
+        self.save("[pipe](../pipe)")
+        self.assertIn("regular file", self.check(2))
+
+    def test_failed_publication(self):
+        dest = self.root / "rcs-index.tsv"
+        before = set(self.root.iterdir())
+        with mock.patch.object(os, "link", side_effect=OSError("unsupported")):
+            with self.assertRaises(OSError):
+                PILOT["publish"](dest, b"index")
+        self.assertEqual(before, set(self.root.iterdir()))
+        self.config["index"] = True
+        self.save()
+        (self.root / "api.py").write_text("changed")
+        self.check(1, "create")
+        self.assertFalse(dest.exists())
+
+    def test_publish_collision(self):
+        dest = self.root / "rcs-index.tsv"
+        link = os.link
+
+        def compete(src, target):
+            dest.write_bytes(b"someone else's file")
+            link(src, target)
+
+        with mock.patch.object(os, "link", side_effect=compete):
+            with self.assertRaises(FileExistsError):
+                PILOT["publish"](dest, b"index")
+        self.assertEqual(dest.read_bytes(), b"someone else's file")
+
+    def test_index_reserved_name(self):
+        self.config["index"] = True
+        self.save()
+        alias = self.root / "RCS-INDEX.tsv"
+        alias.write_text("manual")
+        self.check(2, "create")
+        self.assertEqual(alias.read_text(), "manual")
+        alias.unlink()
+        self.rows = []
+        self.save()
+        self.assertIn("no IDs", self.check(2, "create"))
 
 
 if __name__ == "__main__":

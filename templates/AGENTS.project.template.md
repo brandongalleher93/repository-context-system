@@ -3,7 +3,7 @@
 ## Project Identity
 [One-paragraph identity. Do not duplicate the README.]
 
-## RCS Profile
+## RCS Profile (omit for implicit Core)
 [Core / Extended / Advanced; list only adopted optional capabilities and where their authoritative configuration lives.]
 
 ## Always Read
