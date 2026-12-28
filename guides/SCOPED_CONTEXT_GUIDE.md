@@ -1,0 +1,26 @@
+# Scoped Context and Mapping Guide (v1.1 candidate)
+
+## Adopt only where justified
+Core preserves all v1.0 behavior. Extended fits repositories where root routing no longer points efficiently to the right subsystem. Advanced fits repositories where verified change-impact discovery may reduce regressions. No physical folder hierarchy is mandatory and no code relocation is implied.
+
+## Contract creation
+1. Identify a boundary that already exists in the implementation or approved architecture.
+2. Name its responsibilities and exclusions. Select actual canonical documents, precise repository-relative links (relative to the containing file unless explicitly root-relative), and validation commands.
+3. Use [CONTEXT template](../templates/CONTEXT.template.md). Add a row to the root or parent contract. Avoid duplicate authority and circular routing. If multiple agents use different entry filenames, link to the canonical root; only use an import syntax verified for that tool.
+4. For cross-cutting work, inspect each applicable contract and approved cross-system decisions. If missing/contradictory, surface the issue and inspect canonical sources before editing.
+
+## Mapping creation
+Use [impact entry template](../templates/IMPACT_MAP_ENTRY.template.md), only when repeated discovery warrants it. The following record fields are required for each adopted map entry: stable entity ID; name; implementation reality (implemented/planned/retired/unknown); verification status (verified/stale/unverified); source revision and path+symbol/line evidence for verified records; edges with direction, relation, target and confidence; known external consumers or unknown; likely focused tests and authority links. Every verified edge must have evidence independent of the map. Inferred edges remain candidates for investigation, not asserted facts. Use relative links to existing files or explicit IDs; do not imply a path exists for a planned entity.
+
+## Task-level impact protocol
+1. Root orientation and approval check.
+2. Route to affected scope(s) and relevant impact entries. Mark maps whose revision cannot be verified stale or unknown; compare recorded evidence to the worktree and relevant changes since verification. Dirty files relevant to the claim require rechecking. Revision mismatch triggers investigation, not proof a relationship changed.
+3. Walk first-order upstream/downstream dependencies, tests and boundaries; expand transitively when the change affects contracts, shared data, safety or behavior. Check externally maintained consumers with the owner when applicable. External repositories and secrets are not scanned or exported without permission.
+4. Produce a bounded pre-change account: planned files, likely effects, unknowns, relevant authority, tests and approval need. Do not infer no impact from missing map entries. Confirm or stop if uncertainty is material.
+5. Implement only approved work; rerun tests, revise affected map evidence/status and regenerate adopted indexes when meaningful. A validator cannot prove code behavior.
+
+## Miniature illustration (hypothetical, not ASE implementation)
+A change to witness-record representation could affect dialogue lookup, evidence queries, persistence and tests. A map points to those candidates, then the agent verifies each relationship against actual code and approved requirements; unsupported candidates remain unknown. Do not create maps for unimplemented systems as if they were verified.
+
+## Walk tests
+From root and state, a cold agent should identify the task scope, read only required authority/contracts, find likely changes and checks, and distinguish implemented and planned facts. For a cross-scope request, verify both directions and explain remaining uncertainty. If it fails, simplify routes/repair evidence rather than adding more global text.

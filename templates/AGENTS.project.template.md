@@ -3,6 +3,9 @@
 ## Project Identity
 [One-paragraph identity. Do not duplicate the README.]
 
+## RCS Profile
+[Core / Extended / Advanced; list only adopted optional capabilities and where their authoritative configuration lives.]
+
 ## Always Read
 - `PROJECT_STATE.md` — current position and next bounded action.
 - [Any non-negotiable project-specific safety/context file.]
@@ -18,6 +21,13 @@
 | Security-sensitive | Security rules, affected architecture/source | Risks | Unrelated product context | Security + canonical checks |
 | Finish task | State + affected authoritative docs | Roadmap/decision/risk docs | Unrelated context | Required checks before completion |
 
+## Scoped Routing (if adopted)
+| Scope or task | Contract path | Related scopes / when to inspect |
+|---|---|---|
+| [Subsystem] | [Relative link to its CONTEXT.md] | [Cross-scope triggers] |
+
+Local contracts inherit root and higher-authority rules. Verify source relationships before changes; missing/stale maps are not evidence of isolation. Escalate conflicting scope or instructions. If omitted, use normal root routing.
+
 ## Approval Boundaries
 ### Autonomous
 [Project-specific additions consistent with global rules.]
@@ -30,7 +40,7 @@
 - [Project-specific restrictions.]
 
 ## Context Rules
-- Load the smallest sufficient authoritative context.
+- Load the smallest sufficient authoritative context. Soft task budgets, if configured, are advisory and never excuse skipping required material.
 - Follow references instead of reading all documentation.
 - Do not load historical research unless the active task requires its evidence.
 - Treat code/tests as implemented reality, not automatic authority over approved intent.

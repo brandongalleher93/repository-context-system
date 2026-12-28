@@ -3,6 +3,9 @@
 ## Goal
 Migrate an existing repository to RCS without destroying useful documentation, fabricating missing facts, or creating duplicate sources of truth.
 
+## Version Compatibility
+An existing v1.0 project may remain Core without rearranging its files. Select an optional capability only for a demonstrated problem. Before changing profile or moving any files, separate authorized project intent from implemented reality; record the proposed changes and approval requirements.
+
 ## Procedure
 ### 1. Audit Before Editing
 Determine from repository evidence:
@@ -26,6 +29,9 @@ For each document classify it as:
 - superseded/archive candidate;
 - ambiguous — requires human decision.
 
+### 2a. Plan and approve path changes
+Inventory inbound references, relative links, symlinks, build/config paths, CI, external consumers and case-folded destination collisions. Ask the owner about consumers outside repository visibility. Record old/new path, classification, referring consumers, corrective edits, parity check and rollback strategy. Require approval before consequential or destructive moves. Prefer links over moves. Work from a clean/explicitly understood Git state and an authorized recoverable baseline; never discard unrelated edits. Copy and verify bytes or semantic equivalence before removing originals. Update all agreed consumers in the same change; unresolved ones block removal.
+
 ### 3. Avoid Template-Driven Bureaucracy
 Create only artifacts with distinct information to hold. A small repository may need only `AGENTS.md`, `PROJECT_STATE.md`, `README.md`, and one or two context documents.
 
@@ -38,11 +44,14 @@ Where useful, establish Charter, Requirements, Architecture, Roadmap, Decision L
 ### 6. Encode Routing
 Add task-specific positive and negative routing. Point to canonical validation and project-specific approval boundaries.
 
+### 6a. Adopt scoped context selectively
+For Extended/Advanced, add only justified contracts and derived maps/indexes under explicit root routing. Verify cited relationships and checks. No source relocation is required. See [Scoped Context Guide](SCOPED_CONTEXT_GUIDE.md).
+
 ### 7. Reconcile
 Check that state, roadmap, requirements, architecture, decisions, README, code, and tests do not make unexplained contradictory claims. Surface unresolved conflicts.
 
 ### 8. Validate
-Run canonical repository validation if migration changed executable/configuration content. Documentation-only migration still requires link/path/reference review and Git diff review.
+Run canonical repository validation if migration changed executable/configuration content. Documentation-only migration still requires link/path/reference review and Git diff review. Run integrity checks if adopted; verify any old-to-new mapping and external consumers, report unknowns, and test cold-start plus cross-scope tasks if affected.
 
 ### 9. Cold-Start Test
 Start a fresh coding-agent session and provide only: `Continue this project.`

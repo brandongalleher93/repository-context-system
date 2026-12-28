@@ -1,0 +1,48 @@
+# RCS v1.1 Milestone Roadmap
+
+## M00 — Comparative research
+- Status: COMPLETED (architectural review, not benchmark)
+- Objective: Establish v1.0 baseline and assess ICM design.
+- Deliverables: [research](RESEARCH.md), baseline inventory.
+- Exit: Actual repository specifications and ICM method examined; gaps categorized.
+- Dependencies: None.
+
+## M01 — Context architecture and governance
+- Status: VALIDATING (candidate documentation prepared; pending review)
+- Objective: Define compatible Core, Extended and Advanced capabilities.
+- Deliverables: Candidate specification, updated router template, scoped contract template, decisions, charter and risk register.
+- Exit: Independent reviewer confirms coherence and backwards compatibility; owner reconciles all decision records; no unresolved high-severity findings.
+- Dependencies: M00.
+- Related: DEC-RCS-003/004/007/010; REQ-RCS-001/002/003/004.
+
+## M02 — Evidence-backed system mapping
+- Status: PROPOSED
+- Objective: Define and pilot safe impact routing without duplicating authority.
+- Deliverables: Mapping schema/guide, template, verified example in a synthetic repository, cross-scope test fixtures.
+- Exit: Verified edges have revision/source evidence; missing, stale, inferred, retired and proposed records are handled; both inbound/outbound effects considered.
+- Dependencies: M01 (approval).
+- Related: DEC-RCS-005; REQ-RCS-005/006.
+
+## M03 — Context integrity tooling
+- Status: PROPOSED
+- Objective: Build optional local validation and index generation.
+- Deliverables: CLI, minimal config, rules, deterministic output, fixture tests and usage guide.
+- Exit: Required positive/negative fixtures pass; unsafe paths and stale evidence detected or reported as unavailable; read-only audit/validate/status/map; generated index deterministic; no external calls or shell execution from document content.
+- Dependencies: M01/M02.
+- Related: DEC-RCS-006/008; REQ-RCS-007–011.
+
+## M04 — Empirical evaluation
+- Status: PROPOSED
+- Objective: Compare v1.0 and candidate with matched tasks.
+- Deliverables: Fixed fixtures, predefined rubric, run records, paired results and uncertainty report.
+- Exit: No observed safety/authority/correctness regressions under agreed rubric; measurable benefit on at least one preselected measure or narrow/rework scope; report limitations and failed trials.
+- Dependencies: M03.
+- Related: DEC-RCS-011; REQ-RCS-012.
+
+## M05 — Canonical release
+- Status: PROPOSED
+- Objective: Release only independently reviewed, reconciled and validated changes.
+- Deliverables: Final spec, templates, migration guidance, evidence report, release notes, owner approval.
+- Exit: All accepted decisions recorded; release approval explicit; no unresolved high-severity finding; migration and Core compatibility checks pass; authorized publish/tag.
+- Dependencies: M01–M04.
+- Related: DEC-RCS-009; REQ-RCS-013.
