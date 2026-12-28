@@ -14,4 +14,4 @@ Check in particular:
 
 For each finding use REV-RCS-###, severity (Critical/High/Medium/Low), exact file/section, evidence, failure scenario, alternatives, recommendation and verification acceptance criterion. Separate questions/recommendations from factual contradictions. State what was not tested. Rank release blockers first; do not treat draft as approved. Return review for owner reconciliation before implementation.
 
-Candidate boundary: design only. CLI/schema details and benchmark thresholds are unresolved; mark questions that must be answered prior to M03/M04, not as existing implemented features.
+Review the prototype against its documented subset and the broader acceptance criteria separately. Report missing coverage and unresolved benchmark thresholds before M03/M04 acceptance.

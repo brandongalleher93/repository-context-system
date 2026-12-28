@@ -15,6 +15,8 @@
 - Dependencies: M00.
 - Related: DEC-RCS-003/004/007/010; REQ-RCS-001/002/003/004.
 
+The owner-requested M02/M03 prototype is available for review. Status tracks milestone acceptance. Dependency and independent review gates remain open.
+
 ## M02 — Evidence-backed system mapping
 - Status: PROPOSED
 - Objective: Define and pilot safe impact routing without duplicating authority.
@@ -27,7 +29,7 @@
 - Status: PROPOSED
 - Objective: Build optional local validation and index generation.
 - Deliverables: CLI, minimal config, rules, deterministic output, fixture tests and usage guide.
-- Exit: Required positive/negative fixtures pass; unsafe paths and stale evidence detected or reported as unavailable; read-only audit/validate/status/map; generated index deterministic; no external calls or shell execution from document content.
+- Exit: Required positive/negative fixtures pass; unsafe paths and stale evidence detected or reported as unavailable; read-only structural check plus manual migration, state and impact review; generated index deterministic; no external calls or shell execution from document content.
 - Dependencies: M01/M02.
 - Related: DEC-RCS-006/008; REQ-RCS-007–011.
 

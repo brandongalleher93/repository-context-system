@@ -1,7 +1,7 @@
 # RCS v1.1 Tooling and Evaluation Requirements (candidate)
 
 ## Scope
-Documentation contract for future Codex implementation; commands here are not implemented. Candidate stack: local Python 3.11+ CLI using standard library where practical (portable, inspectable, low installation burden); compare alternative language/runtime before implementation if existing project tooling or robust parsing warrants it. No new external dependencies without approval. Use a minimal explicitly declared local config and document grammar rather than heuristic parsing of arbitrary prose. CLI design and schema must be reconciled in M03 before implementation; no network access, telemetry, credential loading or execution of commands found in documents. No requirement to install on Core repositories.
+The table and fixture list are acceptance targets. The pilot below is partial. Core has no tool requirement. Python 3.11+ provides JSON, hashing and filesystem checks without package installation. Shell parsing would make path and schema handling fragile. No network, Git subprocess, document execution or automatic discovery.
 
 ## Requirements and acceptance
 | ID | Requirement | Acceptance criterion |
@@ -20,17 +20,31 @@ Documentation contract for future Codex implementation; commands here are not im
 | REQ-RCS-012 | Controlled evaluation | Pre-registered paired fixtures, task rubrics and run records; compare against v1.0, report all trials and limitations. |
 | REQ-RCS-013 | Safe migration | Case collisions, broken links, external unknowns and parity failures detected or reported; no destructive move without authorization. |
 
-## CLI proposal
-- rcs validate [--root PATH] [--format text|json]: configured structural checks only; default current root, no writes.
-- rcs audit [--root PATH] [--format text|json]: nonmutating inventory, coverage and migration findings, including unknowns; no automatic classified authority.
-- rcs status [--root PATH]: display declared profile and state references; never infer task completion.
-- rcs map [--root PATH] [--format text|json]: display verified/inferred declared relationships; no edits or fabricated graph.
-- rcs index [--root PATH] --check: compare expected generated artifacts; read-only.
-- rcs index [--root PATH] --write: write only explicitly configured in-root generated destination(s), with deterministic UTF-8 output and atomic replace; do not overwrite authoritative files. Requires authorization for project mutation.
-These are names and semantics proposed, not shipped. In M03 define exact configuration schema, supported frontmatter/Markdown subset, path policy, namespace/status dictionaries and output schemas with fixtures before implementing. A missing config must produce clear usage/coverage diagnostic (not pass) when a command requires one. Configure status sets per artifact because requirements, milestones and risks differ. Placeholder templates, ignored archives and generated outputs must be explicitly classified. Do not check external URLs by fetching them.
+## Candidate pilot
 
-## Findings and exit contract
-For each finding report rule ID, severity (error/warning/info), relative path, location if known, message, evidence/limitation. Stable ordering by path, location, rule. JSON includes schema_version, checked/skipped coverage, findings, and overall result. Proposed exit codes: 0 completed without errors; 1 configured violations; 2 usage/config/IO/incomplete required check. Warnings do not imply semantic correctness or approval; unvalidated required coverage prevents a success claim. Output should avoid full file contents and secrets.
+From a trusted checkout use `python3 -I tools/rcs.py check --root PATH` (default check, current directory). Run on a stable, trusted local Linux filesystem without concurrent changes or nested mounts. Inspect configuration and sources first. Include only public-to-the-project text and code. The tool reads whole files. It cannot identify sensitive files or guard against a hostile process swapping directories. Windows and other platforms remain unevaluated.
+
+Create `rcs.json` only where broken references recur. A minimal example follows.
+
+```json
+{"docs":["AGENTS.md","PROJECT_STATE.md","docs/ROADMAP.md"],"statuses":{"milestone":["active","done"]},"budget":4096}
+```
+
+- docs is the nonempty exhaustive list of required Markdown inputs for this run. Omitted files including templates and archives are outside coverage. Optional budget reports whole-file bytes per input, including examples, excluding linked files unless listed. It never changes exit status. Measure actual task loads separately.
+- Use exact root-relative file paths for docs and evidence. Inline Markdown links and images use containing-directory paths. Use literal spaces and forward slashes. Parent steps in links must remain inside root. No symlinks, case-fold collisions on visited components, absolute paths, dot segments, fragments, encoded paths or queries. HTTP(S) destinations are skipped. Use a single-line link label followed by a parenthesized path without titles or parentheses. Fenced examples are skipped. Reference links and nested destinations can fail checks. Inline code can produce false positives. HTML, multiline links, free text IDs and arbitrary Markdown require manual review.
+- Optional canonical records begin at column one with `@rcs ` and one JSON object per line outside fences. Use only for new structured material. Do not mirror prose records. Example below.
+
+```text
+@rcs {"kind":"milestone","id":"M1","status":"active"}
+```
+
+IDs are unique case-sensitive ASCII letters, digits, underscores or hyphens across listed files. Optional refs is an array of exact IDs. For milestone, requirement, risk and decision declare allowed status strings per kind in statuses. Optional milestone must resolve to a milestone. Decisions also require nonblank decision, context, alternatives, rationale, tradeoffs, consequences and revisit strings.
+
+See [executable examples](../../tools/test_rcs.py) for entity records. Use id as short name, external as known consumers or unknown, reality and verification from the map template, edges as outgoing to/relation/confidence objects. Reverse lookup gives inbound candidates. Each verified entity and verified edge needs its own evidence object with path, locator and lowercase sha256 of exact independent source bytes. Both endpoints must be verified and implemented. A mismatch requires investigation. Locator meaning, external coverage, tests, human approvals, missing annotations and whether inferred relationships hold remain manual checks.
+
+Only enable `"index":true` for repeated ID lookups across documents. Check compares sorted ID/kind/location rows byte for byte. With authorization run `python3 -I tools/rcs.py create --root PATH` to publish a new root rcs-index.tsv by atomic hard link. No configurable destination or replacement. For refresh inspect ownership and preserve the old file separately before creating and comparing. Never move a hand-written file to satisfy the checker.
+
+Exit 0 means the declared subset passed, 1 indicates unresolved references, revision mismatch or index drift, 2 indicates usage, unsupported input, structural or IO failure. Text diagnostics may stop at the first incomplete check. No JSON reporting, graph traversal, state inference, migration automation or separate inventory commands. Use the manual guides for these tasks. Run `python3 -I tools/test_rcs.py` for local regression checks.
 
 ## Fixture cases
 - Valid Core fixture; valid Extended fixture; valid Advanced map.

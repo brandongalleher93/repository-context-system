@@ -5,9 +5,14 @@ Core preserves all v1.0 behavior. Extended fits repositories where root routing 
 
 ## Contract creation
 1. Identify a boundary that already exists in the implementation or approved architecture.
-2. Name its responsibilities and exclusions. Select actual canonical documents, precise repository-relative links (relative to the containing file unless explicitly root-relative), and validation commands.
+2. Name its responsibilities and exclusions. Select actual canonical documents, exact case-sensitive links relative to the containing document, and validation commands.
 3. Use [CONTEXT template](../templates/CONTEXT.template.md). Add a row to the root or parent contract. Avoid duplicate authority and circular routing. If multiple agents use different entry filenames, link to the canonical root; only use an import syntax verified for that tool.
 4. For cross-cutting work, inspect each applicable contract and approved cross-system decisions. If missing/contradictory, surface the issue and inspect canonical sources before editing.
+
+## Resolving routes
+Read root and current state first, including any state-declared roadmap exception. Match by task and affected boundaries. Follow all matching rows parent-first, carrying inherited restrictions. Visit a shared target once but reconcile each incoming constraint. A back edge on the active route is a cycle. A parent backlink for orientation is never a child route. Stop affected edits on cycles, missing required targets, ambiguous ownership or conflicting instructions. Surface the routes and seek resolution. With no scoped adoption, continue normal root routing.
+
+Use forward slashes and exact names. Resolve Markdown paths from the containing directory, never by basename search or current working directory. A bare stable ID requires exactly one definition in the declared project namespace. No nearest-match fallback. The optional [checker](../docs/v1.1/TOOLING_AND_EVALUATION.md) has a narrower explicit grammar.
 
 ## Mapping creation
 Use [impact entry template](../templates/IMPACT_MAP_ENTRY.template.md), only when repeated discovery warrants it. The following record fields are required for each adopted map entry: stable entity ID; name; implementation reality (implemented/planned/retired/unknown); verification status (verified/stale/unverified); source revision and path+symbol/line evidence for verified records; edges with direction, relation, target and confidence; known external consumers or unknown; likely focused tests and authority links. Every verified edge must have evidence independent of the map. Inferred edges remain candidates for investigation, not asserted facts. Use relative links to existing files or explicit IDs; do not imply a path exists for a planned entity.
@@ -19,7 +24,10 @@ Use [impact entry template](../templates/IMPACT_MAP_ENTRY.template.md), only whe
 4. Produce a bounded pre-change account: planned files, likely effects, unknowns, relevant authority, tests and approval need. Do not infer no impact from missing map entries. Confirm or stop if uncertainty is material.
 5. Implement only approved work; rerun tests, revise affected map evidence/status and regenerate adopted indexes when meaningful. A validator cannot prove code behavior.
 
-## Miniature illustration (hypothetical, not ASE implementation)
+## Worked route
+In the [synthetic fixture](../tools/test_rcs.py), follow AGENTS → services after reading state. For a store return-type change, reverse the import edges from store to api and then web. Inspect api's outbound import of store and web's import of api. Imports alone cannot establish usage. Check callers and contract tests, flag missing tests and unknown external readers, and seek approval before changing the interface. D1 is proposed and cannot authorize work. Changing api bytes invalidates the corresponding evidence even before a commit.
+
+## Miniature illustration
 A change to witness-record representation could affect dialogue lookup, evidence queries, persistence and tests. A map points to those candidates, then the agent verifies each relationship against actual code and approved requirements; unsupported candidates remain unknown. Do not create maps for unimplemented systems as if they were verified.
 
 ## Walk tests

@@ -26,7 +26,7 @@
 |---|---|---|
 | [Subsystem] | [Relative link to its CONTEXT.md] | [Cross-scope triggers] |
 
-Local contracts inherit root and higher-authority rules. Verify source relationships before changes; missing/stale maps are not evidence of isolation. Escalate conflicting scope or instructions. If omitted, use normal root routing.
+Follow every matching route parent-first. Stop affected edits on a missing required route, cycle or unresolved overlap. Local contracts inherit root and higher-authority rules. Verify source relationships before changes; missing/stale maps are not evidence of isolation. Escalate conflicting scope or instructions. If omitted, use normal root routing.
 
 ## Approval Boundaries
 ### Autonomous

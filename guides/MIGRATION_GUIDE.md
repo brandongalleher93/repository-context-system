@@ -47,6 +47,8 @@ Add task-specific positive and negative routing. Point to canonical validation a
 ### 6a. Adopt scoped context selectively
 For Extended/Advanced, add only justified contracts and derived maps/indexes under explicit root routing. Verify cited relationships and checks. No source relocation is required. See [Scoped Context Guide](SCOPED_CONTEXT_GUIDE.md).
 
+Pilot one route in place first. If adopting the checker, list only reviewed documents, run read-only checks and compare task answers and validation against the baseline. Preserve existing IDs and state pointers. If parity fails, stop rollout, restore the prior routes and consumers from the reviewed diff, withdraw only the pilot additions and repeat the baseline checks. Keep originals until external consumers and rollback are accounted for.
+
 ### 7. Reconcile
 Check that state, roadmap, requirements, architecture, decisions, README, code, and tests do not make unexplained contradictory claims. Surface unresolved conflicts.
 

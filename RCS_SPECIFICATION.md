@@ -1,6 +1,6 @@
 # Repository Context System (RCS) v1.1 — Review Candidate
 
-> The approved v1.0 release remains on main until this candidate passes independent review, reconciliation, implementation and release approval. The direction was accepted by the project owner; detailed decisions DEC-RCS-003–011 remain proposed until reconciled. No tooling or performance claims are implied.
+> The approved v1.0 release remains on main until this candidate passes independent review, reconciliation, implementation and release approval. The direction was accepted by the project owner; detailed decisions DEC-RCS-003–011 remain proposed until reconciled. The optional checker is a pilot without performance claims.
 
 ## Purpose
 RCS is a project-agnostic repository context architecture for solo and small-team software development. It lets a capable coding agent enter a repository cold, orient itself, load only relevant context, respect authority boundaries, implement bounded work, validate it, and synchronize repository knowledge without relying on prior chat history.
@@ -14,7 +14,7 @@ RCS is a project-agnostic repository context architecture for solo and small-tea
 6. Code/tests describe implemented reality; approved requirements and decisions describe intended authority. Disagreement is a discrepancy to resolve, not permission to silently redefine intent.
 7. Do not create documentation merely because a template exists.
 
-## Four Logical Layers
+## Three Layers and Optional Scoped Context
 ### Layer 1 — Navigation
 - `AGENTS.md`: project router, task routing, approval boundaries, completion protocol.
 - `PROJECT_STATE.md`: concise current-state pointer (“you are here”).
@@ -22,11 +22,11 @@ RCS is a project-agnostic repository context architecture for solo and small-tea
 ### Layer 2 — Project Context
 As needed: Charter, Requirements, Architecture, Roadmap, Decision Log, Risk Register, and research artifacts.
 
-### Layer 3 — Scoped Context (optional)
+### Layer 2 extension — Scoped Context (optional)
 - Subsystem context contracts and evidence-backed change-impact maps where they solve demonstrated routing or impact-analysis problems.
 - This is a logical extension, not a required physical directory layout; Core repositories may omit this layer.
 
-### Layer 4 — Work
+### Layer 3 — Work
 Source code, tests, scripts, configuration, fixtures, generated outputs, and project-specific tooling.
 
 ## Adoption Profiles
@@ -114,7 +114,7 @@ Project rules may add restrictions but may not weaken global restrictions.
 The router is a map, not an encyclopedia.
 
 ## Scoped Context and Change-Impact Rules
-Root routing remains mandatory; do not bypass it in favor of a local contract. A contract is a small, subordinate routing artifact, not a second architecture specification. Explicitly declare scope, responsibilities, authoritative paths/IDs, dependencies, applicable validation, approval triggers, and default exclusions. Start from the closest applicable explicitly routed contract; for cross-scope work follow all affected contracts. If scope cannot be determined or conflicts exist, escalate to the root and surface uncertainty. Follow actual source discovery when the map is missing, stale or incomplete.
+Root routing remains mandatory; do not bypass it in favor of a local contract. A contract is a small, subordinate routing artifact, not a second architecture specification. Explicitly declare scope, responsibilities, authoritative paths/IDs, dependencies, applicable validation, approval triggers, and default exclusions. From root and state, follow explicit routes through every applicable parent to the most specific contract; for cross-scope work follow all affected contracts. If scope cannot be determined or conflicts exist, escalate to the root and surface uncertainty. Follow actual source discovery when the map is missing, stale or incomplete.
 
 An impact map is optional, derived navigation evidence describing implemented relationships; proposed components must be distinguishable from implementation. Map entries name entities, first-order dependencies, relevant code/test paths, revision and verification status; follow transitive effects proportionately. The agent MUST verify material relationships against source, including inbound and outbound effects, and ask about external consumers when relevant. No missing edge proves isolation. Do not treat the map as authorization or as evidence of approved intent. See [Scoped Context and Mapping Guide](guides/SCOPED_CONTEXT_GUIDE.md).
 
@@ -227,4 +227,4 @@ If the test fails, improve repository context architecture rather than enlarging
 Do not create `CODEBASE_MAP.md`, `CURRENT_TASK.md`, `SESSION_LOG.md`, `IMPLEMENTATION_LOG.md`, `TODO.md`, `KNOWLEDGE_BASE.md`, or similar artifacts by default. Add an artifact only after a real project demonstrates a distinct, non-duplicative need.
 
 ## Candidate decisions and release gates
-See [candidate decision register](docs/v1.1/DECISION_LOG.md) for proposed changes and [roadmap](docs/v1.1/ROADMAP.md) for exit criteria. No implementation, migration or release is implied by the candidate.
+See [candidate decision register](docs/v1.1/DECISION_LOG.md) for proposed changes and [roadmap](docs/v1.1/ROADMAP.md) for exit criteria. The pilot grants no migration or release approval.

@@ -103,7 +103,7 @@ See [comparative research](RESEARCH.md).
 - Candidate date: 2026-12-27
 
 ### Decision
-Define an optional local, read-only structural validator with explicit rule coverage and machine-readable findings.
+Define an optional local, read-only structural validator with explicit rule coverage and text diagnostics. Revisit machine-readable findings when a concrete integration needs them.
 
 ### Context
 Manual link, ID and state-reference checks are error-prone.
@@ -287,3 +287,4 @@ Evaluation fails reproducibility or new model behavior changes materially.
 
 ### Evidence
 See [comparative research](RESEARCH.md).
+
