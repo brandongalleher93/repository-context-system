@@ -41,10 +41,11 @@ def strings(values):
 
 def portable_parts(name, *, relative):
     """Use the same grammar before any host-specific path parsing."""
-    require(isinstance(name, str) and name.isprintable() and name == unicodedata.normalize("NFC", name)
+    require(isinstance(name, str) and len(name) <= 1024 and name.isprintable()
+            and name == unicodedata.normalize("NFC", name)
             and not re.search(r'[\\:"<>|*?#%]', name), "unsafe path")
     parts = name.split("/")
-    require(len(name) <= 1024 and len(parts) <= 64, "path limit exceeded")
+    require(len(parts) <= 64, "path limit exceeded")
     for i, part in enumerate(parts):
         if relative and part == ".." and i + 1 < len(parts):
             continue
@@ -67,8 +68,8 @@ def resolve(root, name, parent=None, *, output=False, scans=None):
         last = i == len(parts) - 1
         matches = []
         with os.scandir(folder) as entries:
-            for i, entry in enumerate(entries):
-                require(i < 10000, "directory limit exceeded")
+            for position, entry in enumerate(entries):
+                require(position < 10000, "directory limit exceeded")
                 if scans is not None:
                     require(next(scans, None) is not None, "directory scan budget exceeded")
                 if unicodedata.normalize("NFC", entry.name).casefold() == part.casefold():

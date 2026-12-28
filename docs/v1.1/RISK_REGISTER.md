@@ -15,3 +15,7 @@ All entries OPEN. Ratings are initial qualitative judgments for review, not meas
 | RISK-RCS-010 | Budget pressure skips authority; M/H | Advisory only and required-evidence checks. | Load necessary context; report overage and improve routing. |
 
 Owner is release authority. Implementation owners must record detection evidence, remediation and residual risks before closure. See [decisions](DECISION_LOG.md) and [tooling/evaluation](TOOLING_AND_EVALUATION.md).
+
+### Current observations
+
+RISK-RCS-002 and 008 remain release blockers. The [self-adoption diagnostics](RESEARCH.md) exposed missed approval gates even with state supplied. The owner-approved policy remains mandatory. Require independent fresh walks and native loader checks before acceptance. RISK-RCS-004 also remains open because syntactically valid instructions can conflict. RISK-RCS-006 assumes a reviewed, stable local checkout. RISK-RCS-007 cannot close on fixture assertions or a single local model.

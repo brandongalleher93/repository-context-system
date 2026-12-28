@@ -86,6 +86,8 @@ Use trusted Git and trusted local metadata only. Inspect status and bounded hist
 ## Status Vocabulary
 Use only when applicable: `PROPOSED`, `APPROVED`, `IMPLEMENTED`, `VALIDATING`, `COMPLETED`, `BLOCKED`, `REJECTED`, `SUPERSEDED`.
 
+Use project-defined status sets per artifact. For example, an OPEN risk does not make OPEN a milestone status. The optional checker requires explicit allowed values for each structured kind.
+
 ## Task Lifecycle
 1. **Orient** — read project router and current state; inspect Git status.
 2. **Classify** — identify the task type.

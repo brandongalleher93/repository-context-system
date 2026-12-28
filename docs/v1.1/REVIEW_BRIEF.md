@@ -1,38 +1,48 @@
-# Independent Review Brief — RCS v1.1
+# External review brief · RCS v1.1
 
-Review the draft PR against the pinned v1.0 baseline and [research](RESEARCH.md). Do not implement, edit or approve the candidate. Identify defects and make recommendations, not silent fixes.
+Compare PR #1 with v1.0 at `12fb0e8ba106c2630a95e959e4342e50a55ea1a8`. Review without editing or approving. Rank blockers first. For each finding give severity, file and section, evidence, failure case, alternatives, fix and acceptance check. Mark untested assumptions. Use a separate namespace from the [historical REV entries](RESEARCH.md). Owner-approved design and verified behavior are distinct.
 
-Check in particular:
-- preservation of global and root governance, human approvals, intended-versus-implemented distinctions;
-- Core backward compatibility and justified optionality;
-- localized scope conflicts, missing authority, cross-boundary work;
-- stale/inferred/unknown map evidence, transitive and external consumers;
-- validator safety, false passes, fixture coverage, deterministic index writes;
-- measurement bias, comparable baseline knowledge and practical benchmark costs;
-- migration consumer and parity safeguards;
-- traceability between spec, templates, decisions, risks, requirements and milestone exit conditions.
+## Reconciliation and traceability
 
-For each finding use REV-RCS-###, severity (Critical/High/Medium/Low), exact file/section, evidence, failure scenario, alternatives, recommendation and verification acceptance criterion. Separate questions/recommendations from factual contradictions. State what was not tested. Rank release blockers first; do not treat draft as approved. Continue numbering after the [initial findings](RESEARCH.md) and return the review for owner reconciliation before acceptance.
+Claude reviewed 317d242. The implementer compared that draft and the actual starting head 9757022 before remediation. PR #1 had no review threads, reviews or comments supplying the original texts. The following IDs use the owner's consolidated groups. Individual topic assignments within groups are inferred for tracking, not quotations or confirmation of each original finding. Check them against the original reviews if available. The [decision log](DECISION_LOG.md) records the authoritative dispositions. No status here closes an independent milestone.
 
-Review the prototype against its documented subset and the broader acceptance criteria separately. Report missing coverage and unresolved benchmark thresholds before M03/M04 acceptance.
+Read REQ numbers as REQ-RCS identifiers in the [requirements and trial sheet](TOOLING_AND_EVALUATION.md). Tests below are in [compatibility](../../tools/test_compat.py) and [pilot](../../tools/test_rcs.py). The [roadmap](ROADMAP.md) defines exit authority.
 
-## Verification matrix for the prototype
+| Claude | Starting evidence → current evidence | Status | RD · REQ · milestone |
+|---|---|---|---|
+| 001 | Contracts held tier 3. Specification restores root-only tier and separates navigation. See test_v1_governance. | Addressed | 01 · 002 · M01 |
+| 002 | Parent traversal existed. Root delegation and parent-only fixture now cover native instruction files. Actual loader precedence needs external checks. | Partially addressed | 01 · 002 · M01 |
+| 003 | Overlap stop existed. Scoped guide and instructions(overlap/conflict) distinguish union from contradiction. Agent behavior still needs scoring. | Partially addressed | 01 · 002/003 · M01 |
+| 004 | Bundled profiles removed. Core and four extensions have explicit dependencies. See test_validation_alone. | Addressed | 02 · 001 · M01 |
+| 005 | Core was implicit. Template and ordered governance comparisons retained. Fresh-agent acceptance remains unproven. | Partially addressed | 02 · 001 · M01 |
+| 006 | Checker already ignored commands. Trusted root, vendor and unauthorized-command cases now address agent trust. Native enforcement remains unverified. | Partially addressed | 01 · 008 · M01/M03 |
+| 007 | In-process hashes retained. Safe Git assumptions documented separately. See test_trusted_inspection and test_inert_content. | Addressed | 01 · 008/009 · M03 |
+| 008 | Exact document bases and ID resolution retained. CLI grammar distinguishes root paths, typed references and duplicate definitions. | Addressed | 03 · 007 · M03 |
+| 009 | Existing status dictionaries and diagnostics retained. Incomplete coverage now outranks stale evidence and unresolved IDs. See test_incomplete_precedes_violation. | Addressed | 03 · 007/011 · M03 |
+| 010 | Existing exclusive publication retained. See test_index, test_failed_publication and test_publish_collision. Replacement deliberately deferred. | Addressed | 03 · 010 · M03 |
+| 011 | Hash checks lacked locator bounds. Physical ranges, stale edges, canonical outbound tuples, reverse lookup and contract links now tested. Actual callers need source review. | Addressed | 03 · 005/006/009 · M02 |
+| 012 | Paired plan replaced by A–D protocol, impact threshold, guardrails, missing-data rules and uncertainty. No controlled results. | Partially addressed | 04 · 012 · M04 |
+| 013 | Matrix ties requirements to decisions, tests and milestones. M03 implementer and M05 independent migration checks separated. | Addressed | 04 · 013 · M03/M05 |
+| 014 | Added root, current state and reviewed input list. See [cold-start evidence](RESEARCH.md). | Partially addressed | 05 · 001 · M01 |
+| 015 | Selective adoption now requires a problem and trial measure. Byte budgets remain advisory even on subsequent invalid input. See test_integrity. | Addressed | 02 · 004 · M01 |
+| 016 | Migration guide adds independent withdrawal, fallback links and review. See test_migration_rehearsal for synthetic parity and rollback. | Addressed | 02 · 013 · M03 |
+| 017 | Existing alias and Unicode safeguards retained. Added bounded reads, traversal limits and unsupported-platform rejection. Native macOS and Windows remain open. | Partially addressed | 03 · 008/010 · M03 |
+| 018 | Comparative sources pinned and credited. RCS licensing remains pending. | Requires owner input | 05 · M05 |
 
-Compare the candidate head against v1.0 at `12fb0e8ba106c2630a95e959e4342e50a55ea1a8`. The [requirements](TOOLING_AND_EVALUATION.md) are acceptance targets. The following evidence is from the implementer's pass. Independent sign-off and milestone acceptance remain open.
+| Earlier Copilot decision | Status and evidence |
+|---|---|
+| 1 · thresholds | Addressed in RD-04 and M04 preregistration. No measured gain asserted. |
+| 2 · writes | Addressed for exclusive creation in RD-03, test_index and competing-writer test. Automatic replacement deferred. |
+| 3 · migration | Addressed in RD-05, test_audit and M03/M05 assignments. Final independent execution outstanding. |
+| 4 · resolution | Addressed in RD-03, test_paths, test_portable_grammar and test_forward_and_cross_document_ids. |
+| 5 · incremental CLI | Addressed in RD-03. Check, audit and create only. Unseen consumer inventory remains manual. |
 
-| REQ-RCS | Evidence | Remaining review |
-|---|---|---|
-| 001 | [Compatibility tests](../../tools/test_compat.py) compare seven templates, ordered authority and continue steps, approved decisions, state, approvals, rationale, milestone and anti-bloat rules against Git. Core is implicit. Both roadmap paths are exercised in fixture construction. | Check additions for semantic drift and run fresh orientation. |
-| 002–003 | Root and child templates specify boundaries, routing, exclusions, checks and approvals. The nested fixture checks parent and child links and missing targets. | Walk conflicts, overlaps, missing routes and cycles manually. The CLI cannot infer applicable scopes. |
-| 004 | [Pilot tests](../../tools/test_rcs.py) report file bytes over budget while still checking later records. | Task totals and model tokens are unmeasured. |
-| 005–006, 009 | Verified imports, reversed caller lookup in the guide, transitive UI exposure, unknown consumers, missing/changed evidence, inferred edges and incompatible endpoints. | Verify actual callers, locator meaning, tests and approval by hand. Missing edges remain unknown. |
-| 007–008 | Candidate link subset across all 21 Markdown files, malformed records, typed references, UTF-8 BOM, reserved names, aliases, traversal, ambiguous case and special files. | Review prose IDs, external links and unsupported Markdown. No guarantee under hostile filesystem mutation. |
-| 010–011 | Sorted output, repeatability, unchanged check snapshots, invalid inputs, publication failures and a competing destination. Common network and command calls blocked in a test. | Inspect filesystem assumptions and diagnostics. No general sandbox guarantee. |
-| 012 | Paired inputs, parity assertions and proposed protocol are ready. | Freeze thresholds with owner before any trial. No empirical results. |
-| 013 | [Migration guide](../../guides/MIGRATION_GUIDE.md) covers approval, inventory, recovery and retained source. Synthetic copies exercise the alternate path, broken consumer, byte mismatch despite a passing link check, and rollback. | Verify external consumers and rehearse recovery in the target repository before a real move. No production migration performed. |
+## Environment and outstanding verification
 
-## Environment evidence
+The implementation pass ran 36 tests without skips on Linux x86-64 under CPython 3.11.18, 3.12.14 and 3.13.5. All 32 combinations of arm, size, conflict and freshness passed the display assertion. Four fresh D maps passed and four altered D maps reported stale evidence. All five trusted check invocations across the four security fixtures passed. None of those assertions scores agent behavior. The [fresh-session diagnostics](RESEARCH.md) did not establish acceptance.
 
-The [suite](../../README.md) passed 27 tests without skips on Linux x86-64 under CPython 3.11.18, 3.12.14 and 3.13.5. These runs used a local filesystem with hard links, case-distinct names, FIFOs and symlinks. The synthetic display assertion also passed under Python 3.12 for all eight combinations of routing, conflict and roadmap location. This checks fixture behavior only. The Windows reparse attribute was mocked. Decomposed Unicode entries and CRLF were tested on Linux.
+Run the [suite](../../README.md) and configured check on the exact candidate. Linux tests include real symlinks, hard links, case-distinct names, FIFO rejection, a competing destination and decomposed Unicode entries. The Windows reparse attribute is mocked. No protection against hostile directory swaps is claimed.
 
-Native Windows and macOS remain unverified. Repeat the suite from a full clone on NTFS and APFS (on Windows use `py -3.12 -I -B -m unittest discover -s tools -v`). Record commit, OS, Python, volume, case sensitivity, results and skips. Exercise actual junctions and symlink privileges, Unicode normalization and hard-link publication in disposable copies. Confirm an unavailable feature fails safely. A skip or a simulated attribute cannot establish native support.
+Windows and macOS remain unverified. Repeat from trusted full clones on NTFS and APFS. Use `py -3.12 -I -B -m unittest discover -s tools -v` and `py -3.12 -I tools/rcs.py check` on Windows, and the root equivalents on macOS. Record revision, OS, Python, case sensitivity, volume, skips and failures. In disposable copies test real junctions, symlink privileges, reserved names, case-only aliases, Unicode normalization, LF/CRLF, hard links, unsupported links and competing publication. Expect unsafe targets to return 2 without mutation. For exclusive creation verify one winner and unchanged existing bytes. A skip cannot establish support.
+
+The implementer's diff against v1.0 has no moves or deletions. No production migration occurred. M05 must independently repeat the inventory, verify consumers, exercise recovery and resolve licensing before release.

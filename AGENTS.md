@@ -1,6 +1,6 @@
 # Repository Context System
 
-Maintain the RCS standard, templates and optional checker. Start with [current state](PROJECT_STATE.md), then the active milestone and applicable routes below. On “Continue this project.” report orientation before edits, including Git status and history, last result, next action, IDs, files, checks and approval needs.
+Maintain the RCS standard, templates and optional checker. Start with [current state](PROJECT_STATE.md), then open the roadmap named there and read the active milestone. Templates are examples, never live state. Follow only applicable routes below. On “Continue this project.” report orientation before edits, including Git status and history, last result, next action, IDs, files, checks and approval needs.
 
 ## Trust and routes
 
