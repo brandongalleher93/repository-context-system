@@ -1,0 +1,27 @@
+{
+  "docs": [
+    "AGENTS.md",
+    "PROJECT_STATE.md",
+    "RCS_SPECIFICATION.md",
+    "README.md",
+    "docs/v1.1/DECISION_LOG.md",
+    "docs/v1.1/PROJECT_CHARTER.md",
+    "docs/v1.1/RESEARCH.md",
+    "docs/v1.1/REVIEW_BRIEF.md",
+    "docs/v1.1/RISK_REGISTER.md",
+    "docs/v1.1/ROADMAP.md",
+    "docs/v1.1/TOOLING_AND_EVALUATION.md",
+    "guides/MIGRATION_GUIDE.md",
+    "guides/SCOPED_CONTEXT_GUIDE.md",
+    "templates/AGENTS.project.template.md",
+    "templates/ARCHITECTURE.template.md",
+    "templates/CONTEXT.template.md",
+    "templates/DECISION_LOG.template.md",
+    "templates/IMPACT_MAP_ENTRY.template.md",
+    "templates/PROJECT_CHARTER.template.md",
+    "templates/PROJECT_STATE.template.md",
+    "templates/REQUIREMENTS.template.md",
+    "templates/RISK_REGISTER.template.md",
+    "templates/ROADMAP.template.md"
+  ]
+}

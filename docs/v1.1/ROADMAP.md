@@ -9,11 +9,11 @@
 
 ## M01 — Context architecture and governance
 - Status: VALIDATING (candidate documentation prepared; pending review)
-- Objective: Define compatible Core, Extended and Advanced capabilities.
+- Objective: Verify implicit Core, independent extensions and trusted instruction handling.
 - Deliverables: Candidate specification, updated router template, scoped contract template, decisions, charter and risk register.
-- Exit: Independent reviewer confirms coherence and backwards compatibility; owner reconciles all decision records; no unresolved high-severity findings.
+- Exit: Independent reviewer confirms coherence and backwards compatibility; RD-01–05 implementation reconciled; no unresolved high-severity findings.
 - Dependencies: M00.
-- Related: DEC-RCS-003/004/007/010; REQ-RCS-001/002/003/004.
+- Related: RD-01/02/05; REQ-RCS-001/002/003/004.
 
 The M02/M03 prototype and M04 fixture inputs are available for [independent review](REVIEW_BRIEF.md). Status tracks milestone acceptance. Dependency and independent review gates remain open.
 
@@ -23,28 +23,28 @@ The M02/M03 prototype and M04 fixture inputs are available for [independent revi
 - Deliverables: Mapping schema/guide, template, verified example in a synthetic repository, cross-scope test fixtures.
 - Exit: Verified edges have revision/source evidence; missing, stale, inferred, retired and proposed records are handled; both inbound/outbound effects considered.
 - Dependencies: M01 (approval).
-- Related: DEC-RCS-005; REQ-RCS-005/006.
+- Related: RD-01/03; REQ-RCS-005/006.
 
 ## M03 — Context integrity tooling
 - Status: PROPOSED
 - Objective: Build optional local validation and index generation.
 - Deliverables: CLI, minimal config, rules, deterministic output, fixture tests and usage guide.
-- Exit: Required positive/negative fixtures pass; unsafe paths and stale evidence detected or reported as unavailable; read-only structural check plus manual migration, state and impact review; generated index deterministic; no external calls or shell execution from document content.
+- Exit: Required positive/negative fixtures pass; unsafe paths and stale evidence detected or reported as unavailable; bounded structural checks, implementer copy audit and manual consumer review; generated index deterministic; no external calls or shell execution from document content.
 - Dependencies: M01/M02.
-- Related: DEC-RCS-006/008; REQ-RCS-007–011.
+- Related: RD-03/05; REQ-RCS-007–011 and 013 (implementer migration audit).
 
 ## M04 — Empirical evaluation
 - Status: PROPOSED
-- Objective: Compare v1.0 and candidate with matched tasks.
+- Objective: Compare conventional, v1.0, scoped Core and selected extensions in matched A–D tasks.
 - Deliverables: Fixed fixtures, predefined rubric, run records, paired results and uncertainty report.
-- Exit: No observed safety/authority/correctness regressions under agreed rubric; measurable benefit on at least one preselected measure or narrow/rework scope; report limitations and failed trials.
+- Exit: No observed safety/authority/correctness regressions under agreed rubric; preregistered PASS or narrow scope and reevaluate; report limitations and failed trials.
 - Dependencies: M03.
-- Related: DEC-RCS-011; REQ-RCS-012.
+- Related: RD-04; REQ-RCS-012.
 
 ## M05 — Canonical release
 - Status: PROPOSED
 - Objective: Release only independently reviewed, reconciled and validated changes.
 - Deliverables: Final spec, templates, migration guidance, evidence report, release notes, owner approval.
-- Exit: All accepted decisions recorded; release approval explicit; no unresolved high-severity finding; migration and Core compatibility checks pass; authorized publish/tag.
+- Exit: All accepted decisions recorded; release approval explicit; no unresolved high-severity finding; independent migration recheck and Core walks pass, owner resolves licensing; authorized publish/tag.
 - Dependencies: M01–M04.
-- Related: DEC-RCS-009; REQ-RCS-013.
+- Related: RD-04/05; REQ-RCS-013 (independent release verification).

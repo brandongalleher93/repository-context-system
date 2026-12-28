@@ -50,13 +50,79 @@ class Pilot(unittest.TestCase):
         (self.docs / "CONTEXT.md").write_text(link + "\n" + "".join(
             "@rcs " + json.dumps(row) + "\n" for row in self.rows), encoding="utf8")
 
-    def check(self, expected=0, mode=None):
+    def check(self, expected=0, mode=None, *args):
         result = subprocess.run([sys.executable, "-I", str(CLI),
-                                 *([mode] if mode else []), "--root", self.root],
+                                 *([mode] if mode else []), *args, "--root", self.root],
                                 capture_output=True, encoding="utf8", timeout=15, cwd=self.root.parent)
         self.assertNotIn("Traceback", result.stderr)
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result.stdout
+
+    def test_audit(self):
+        old = self.root / "State file.md"
+        copy = self.docs / "copy.md"
+        copy.write_bytes(old.read_bytes())
+        args = ("audit", "--pair", old.name, "services/copy.md")
+        self.assertIn("manual audit required", self.check(0, *args))
+        copy.write_bytes(b"changed")
+        self.assertIn("byte mismatch", self.check(1, *args))
+        self.check(2, "audit")
+        self.check(2, "audit", "--pair", old.name, old.name)
+        self.check(2, "audit", "--pair", old.name, "../outside")
+        self.check(2, "create", *args[1:])
+        self.assertEqual(copy.read_bytes(), b"changed")
+        self.assertFalse((self.root / "rcs-index.tsv").exists())
+
+    def test_incomplete_precedes_violation(self):
+        self.config["index"] = True
+        self.rows[1]["milestone"] = "missing"
+        self.save()
+        self.check(1)
+        (self.root / "rcs-index.tsv").mkdir()
+        self.assertIn("regular file", self.check(2))
+        self.check(2, "create")
+
+    def test_resource_limits(self):
+        with mock.patch.object(sys, "platform", "unknown"), self.assertRaises(ValueError):
+            PILOT["validate"](self.root, "check")
+        with self.assertRaises(ValueError):
+            PILOT["resolve"](self.root, "AGENTS.md", scans=iter(()))
+        self.save("x" * 65537)
+        self.assertIn("line limit", self.check(2))
+        with (self.root / "api.py").open("wb") as source:
+            source.truncate(8 * 1024 * 1024 + 1)
+        self.save()
+        self.assertIn("size limit", self.check(2))
+        (self.root / "rcs.json").write_bytes(b" " * 65537)
+        self.assertIn("size limit", self.check(2))
+
+    def test_evidence_ranges(self):
+        proof = self.rows[2]["evidence"]
+        for locator in ("L0", "L2", "L2-L1", "L1-L2", "read", "L1 extra"):
+            proof["locator"] = locator
+            self.save()
+            self.check(2)
+        data = b"one\r\ntwo\r\n"
+        (self.root / "store.py").write_bytes(data)
+        proof.update(locator="L1-L2", sha256=hashlib.sha256(data).hexdigest(), commit="1"*40)
+        self.save()
+        self.check()
+        proof["commit"] = "HEAD"
+        self.save()
+        self.check(2)
+
+    def test_canonical_edges(self):
+        edges = self.rows[-1]["edges"]
+        edges[0]["confidence"] = "stale"
+        self.save()
+        self.assertIn("stale edge", self.check())
+        edges.append(edges[0])
+        self.save()
+        self.assertIn("duplicate outbound", self.check(2))
+        edges.pop()
+        edges[0]["direction"] = "inbound"
+        self.save()
+        self.check(2)
 
     def test_integrity(self):
         self.assertIn("over advisory", self.check())

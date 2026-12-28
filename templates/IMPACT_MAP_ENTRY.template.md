@@ -3,13 +3,15 @@
 - ID: [stable namespace ID]
 - Reality: [implemented / planned / retired / unknown]
 - Verification: [verified / stale / unverified]
-- Verified revision: [commit SHA or other immutable source revision; omit if unverified]
-- Source evidence: [repository-relative path, symbol or line range, revision]
+- Verified revision: [SHA-256 of source bytes, optional commit provenance]
+- Source evidence: [repository-root-relative path, precise line range, content hash]
 
-## First-order relationships
-| Direction | Related ID or source | Relationship | Evidence | Confidence |
+## Outbound relationships
+
+Derive inbound callers by finding records targeting this ID. Never maintain a duplicate inverse list.
+| Direction | Target ID | Relationship | Evidence | Confidence |
 |---|---|---|---|---|
-| inbound / outbound | [ID/path] | [calls / reads / writes / publishes / consumes / shared contract] | [path + symbol/lines + revision for verified edges] | [verified / inferred / unknown] |
+| outbound | [ID] | [calls / reads / writes / publishes / consumes / shared contract] | [path + lines + SHA-256 for verified edges] | [verified / inferred / stale / unknown] |
 
 ## Change impact
 - Likely affected tests / boundaries:

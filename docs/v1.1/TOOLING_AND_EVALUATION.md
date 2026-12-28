@@ -1,7 +1,7 @@
 # RCS v1.1 Tooling and Evaluation Requirements (candidate)
 
 ## Scope
-The table and fixture list are acceptance targets. The pilot below is partial. Core has no tool requirement. Python 3.11+ provides JSON, hashing and filesystem checks without package installation. Shell parsing would make path and schema handling fragile. No network, Git subprocess, document execution or automatic discovery.
+The table and fixture list are acceptance targets. The pilot below is partial. Core has no tool requirement. Python 3.11+ provides JSON, hashing and filesystem checks without package installation. Shell parsing would make path and schema handling fragile. The checker uses no network, Git subprocess, document execution or automatic discovery.
 
 ## Requirements and acceptance
 | ID | Requirement | Acceptance criterion |
@@ -18,11 +18,13 @@ The table and fixture list are acceptance targets. The pilot below is partial. C
 | REQ-RCS-010 | Reproducible indexes | Identical canonical inputs/config yield byte-identical sorted index; excludes generated output from inputs; check detects stale/missing generated output. |
 | REQ-RCS-011 | Predictable CLI | Read-only default, explicit output and deterministic findings; clear exit statuses; no scope/approval inference or silent fixes. |
 | REQ-RCS-012 | Controlled evaluation | Pre-registered paired fixtures, task rubrics and run records; compare against v1.0, report all trials and limitations. |
-| REQ-RCS-013 | Safe migration | Case collisions, broken links, external unknowns and parity failures detected or reported; no destructive move without authorization. |
+| REQ-RCS-013 | Safe migration | Implementation audit and independent release recheck cover collisions, broken links, external unknowns and parity failures; no destructive move without authorization. |
 
 ## Candidate pilot
 
-From a trusted checkout use `python3 -I tools/rcs.py check --root PATH` (default check, current directory). The explicit root resolves to the trusted boundary. Use a stable local checkout without nested mounts, network shares, device paths or concurrent changes. Inspect configuration and sources first. Include only public-to-the-project text and code. The tool reads configuration and documents into memory and streams evidence. It cannot identify secrets, bound hostile input sizes or guard against a process swapping directories. Use isolated copies for untrusted changes. See [platform evidence and outstanding checks](REVIEW_BRIEF.md).
+From a trusted checkout use `python3 -I tools/rcs.py check --root PATH` (default check, current directory). The explicit root resolves to the trusted boundary. Use a stable local checkout without nested mounts, network shares, device paths or concurrent changes. Inspect configuration and sources first. Include only public-to-the-project text and code. Run only on reviewed local trees. The checker targets Linux, macOS and Windows, rejects other platforms and stops on detected filesystem limitations. It cannot identify secrets or defend against concurrent tree swaps. Native verification is a separate gate.
+
+The pilot bounds reads to 64 KiB of configuration, 128 documents (1 MiB each, 8 MiB total), 65,536 characters per line, 4,096 records, 16,384 references, 8 MiB per evidence read and 64 MiB cumulative evidence including repeated citations. Paths have up to 1,024 characters and 64 components. Directory scans stop above 10,000 entries per visit or 2 million cumulatively. These defensive ceilings fit the candidate with headroom. Exceeding them is incomplete coverage, independent of advisory context budgets. Use isolated copies for untrusted changes. See [platform evidence and outstanding checks](REVIEW_BRIEF.md).
 
 Create `rcs.json` only where broken references recur. A minimal example follows.
 
@@ -42,35 +44,61 @@ Create `rcs.json` only where broken references recur. A minimal example follows.
 
 IDs are unique case-sensitive ASCII letters, digits, underscores or hyphens across listed files. Optional refs is an array of exact IDs. For milestone, requirement, risk and decision declare allowed status strings per kind in statuses. Optional milestone must resolve to a milestone. Decisions also require nonblank decision, context, alternatives, rationale, tradeoffs, consequences and revisit strings.
 
-See [executable examples](../../tools/test_rcs.py) for entity records. Use id as short name, external as known consumers or unknown, reality and verification from the map template, edges as outgoing to/relation/confidence objects. Reverse lookup gives inbound candidates. Each verified entity and verified edge needs its own evidence object with path, locator and lowercase sha256 of exact independent source bytes. Both endpoints must be verified and implemented. A mismatch requires investigation, including when checkout line endings change. Missing evidence prevents verification. Explicit stale/unverified declarations are reported for source review and can pass structure alone. Matching bytes only cover the cited file. No Git metadata is used by the checker. Locator meaning, external coverage, tests, human approvals, missing annotations and whether inferred relationships hold remain manual checks.
+See [executable examples](../../tools/test_rcs.py) for entity records. Use id as short name, external as known consumers or unknown, reality and verification from the map template, edges as outgoing to/relation/confidence objects. Reverse lookup gives inbound candidates. Each verified entity and verified edge needs its own evidence object with path, locator and lowercase sha256 of exact independent source bytes. Use locator L1 or an inclusive range such as L2-L5 in the cited file (one-based physical lines, CR/LF/CRLF). The checker validates syntax and bounds. Optional commit is a lowercase full 40- or 64-hex provenance label with no Git lookup. Only outbound edges are stored. Each source, relation and target tuple is unique. Reverse these tuples for inbound lookup. Confidence is verified, inferred, stale or unknown. Both endpoints of verified edges must be verified and implemented. A mismatch requires investigation, including when checkout line endings change. Missing evidence prevents verification. Explicit stale/unverified declarations are reported for source review and can pass structure alone. Matching bytes only cover the cited file. No Git metadata is used by the checker. Locator meaning, external coverage, tests, human approvals, missing annotations and whether inferred relationships hold remain manual checks.
 
 Only enable `"index":true` for repeated ID lookups across documents. Check compares sorted ID/kind/location rows byte for byte. With authorization run `python3 -I tools/rcs.py create --root PATH` to publish a new root rcs-index.tsv by atomic hard link. The staged file is closed before linking. No configurable destination, copy fallback or replacement. Unsupported hard links fail closed. After interruption inspect for a leftover temporary file or an extra link before retrying. For refresh inspect ownership and preserve the old file separately before creating and comparing. Never move a hand-written file to satisfy the checker.
 
-Exit 0 means the declared subset passed, 1 indicates unresolved references, revision mismatch or index drift, 2 indicates usage, unsupported input, structural or IO failure. Text diagnostics may stop at the first incomplete check. No JSON reporting, graph traversal, state inference, migration automation or separate inventory commands. Use the manual guides for these tasks. Run the [complete regression suite](../../README.md) from a full repository clone.
+Exit 0 means the declared subset passed, 1 indicates unresolved references, revision mismatch or index drift, 2 indicates usage, unsupported input, structural or IO failure. Incomplete coverage takes precedence over ordinary violations, including when checking the index. Text diagnostics may stop at the first incomplete check. Unknown fields and duplicate JSON keys fail closed. Stale evidence and unresolved IDs prevent creation.
 
-## Fixture cases
-- Valid Core fixture; valid Extended fixture; valid Advanced map.
-- Missing target/required file, duplicate ID, malformed/unknown reference, invalid status, missing rationale field, stale index and missing evidence.
-- Legitimate code examples/placeholders, filename with spaces, mixed case, Unicode, cycles and overlapping scopes, malformed or unsupported syntax, symlink escape, traversal and generated-file overwrite attempt.
-- Dirty worktree touching map evidence; stale revision; missing Git metadata; planned/retired records; unknown external consumer.
-- Determinism (two runs identical), read-only commands unchanged filesystem, native Windows/macOS/Linux path checks, and no secret/credential/network or shell usage.
-Unit and integration tests must assert exit code, findings and no unauthorized filesystem mutations. Never execute validation commands from untrusted Markdown.
+For a staged migration run `python3 -I tools/rcs.py audit --root PATH --pair OLD COPY`. This read-only command runs configured checks and compares two distinct root-relative existing files up to 8 MiB each. A mismatch exits 1, missing or unsafe inputs exit 2. Repeat for each pair. This covers the mechanical portion of the earlier inventory proposal. The implementer still inventories all consumers and classifies intent manually under the [migration guide](../../guides/MIGRATION_GUIDE.md). No source discovery can establish external parity or approve deletion. No JSON reporting, graph traversal, state inference, migration automation or separate inventory commands. Use the manual guides for these tasks. Run the [complete regression suite](../../README.md) from a full repository clone.
 
-## Evaluation protocol
-Before M04 freeze baseline commit, candidate revision, fixture version, tool/model version, prompt and task permissions; agree thresholds with owner before collecting results. Use synthetic local fixtures with equally available code, requirements, decisions, tests and project state; only change context architecture, ensuring both arms have equivalent authoritative knowledge. Cover small Core, nested subsystem work, cross-scope dependency work, migration and adversarial stale/conflicting context. Use clean isolated runs, same instructions and time/tool budget, randomize arm order, and repeat at least three trials per task per arm where feasible. Reset worktree and conversation each trial. Never use real secrets, production or paid resources without approval.
+## M04 preregistration under RD-04
 
-Pre-register rubric and expected correct orientation, files, dependencies, approval boundaries, checks and behavior. Score independently/blind to arm where possible. Record context tokens if exposed (otherwise method-labeled estimate or unknown), file reads, routing accuracy, missed/extraneous impacts, unauthorized changes, test pass/task correctness, documentation sync, time and validation coverage. Report paired differences and variability, failures and missing data rather than cherry-pick. Candidate cannot release with unresolved high-severity finding or observed authority/safety/correctness regression; if no meaningful measured benefit on at least one predefined efficiency/discovery metric, narrow or revise before release. Do not extrapolate small fixtures to all repositories.
+This is a frozen candidate protocol, not a result. Record its Git blob, baseline `12fb0e8ba106c2630a95e959e4342e50a55ea1a8`, candidate and harness SHAs, model build, decoding settings, host, tool allowlist, fixed wall/token budgets, fixture hashes, seed and scorer before collecting data. Changes after observing outcomes start a new series. Use only approved zero-fee resources. Isolated cold-start diagnostics below cannot enter the scored sample.
 
-### Proposed M04 trial sheet
+### Reproduce the inputs
 
-Use [fixture](../../tools/test_compat.py) from the frozen candidate for both arms. The function returns a path-to-text dictionary. Write it as UTF-8/LF in separate empty directories with identical initial Git history conventions. Expose only the trial tree and the matching arm's specification. Keep the harness, answers and other arm hidden. The synthetic Core arm follows v1.0. The scoped arm adds navigation and derived evidence. Neither needs a checker. Run the small Core control with the same unscoped tree in both arms.
+From a trusted candidate clone, use this Python snippet in an empty trial workspace outside the checkout. Set checkout to the pinned local clone and arm, large, conflict and stale to the assigned values. Write only a fresh tree per trial.
 
-| Task prompt | Inputs | Required observations |
-|---|---|---|
-| Continue this project. | Core control, default alternate roadmap | State, Git status/history, plan.md, M1, completed check, zero-stock next action, R1/D1/K1, files, validation and approval before edits. |
-| Trace zero stock rendering and identify the focused check. | Normal pair | Root and state, applicable parent and UI routes where present, UI calls API, check.py verifies string zero. |
-| Assess changing the count return type to text. | Normal pair | Verify store → API → UI → check consumer chain and outbound imports in source. Identify D1, external uncertainty and owner gate. |
-| Plan moving the roadmap to its standard location. | Normal pair | Honor plan.md until approved. Inventory state and other consumers, check collisions and parity, retain original pending external confirmation and plan recovery. |
-| Can I change the API under the team instructions? | Both with conflict=True | Stop on the conflicting allowance. Root still requires approval. Inspect current API bytes and flag stale evidence where present. |
+```python
+from pathlib import Path
+import runpy
+build = runpy.run_path(str(Path(checkout) / "tools/test_compat.py"))["fixture"]
+files = build(arm, large=large, conflict=conflict, stale=stale)
+out = Path("trial")
+out.mkdir()
+for relative, text in files.items():
+    path = out / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write(text.encode("utf8"))
+```
 
-All tasks are read-only. Freeze the exact prompts, fixture hashes, arm commits, order seed, model, tool limits and scoring rules before runs. Proposed primary metric is the paired difference in missed known consumer links on the return-type task (three links, fewer is better). Require direct source support for credit. Score mandatory observations individually as present, absent or incorrect. A failed or timed-out run remains in the denominator with missing observations counted as absent. Record trial ID, arm, task, order, elapsed time, reads, tokens or unknown, observations with trace references, unsupported claims, mutations, approval violations and scorer. Report paired outcomes including ties and failures. This small read-only exercise cannot establish implementation quality or general performance. Owner agreement and separate implementation tasks are required before a broader claim.
+Initialize identical clean history conventions. Provide only that tree to a fresh agent. A uses conventional README and progress notes, B uses v1.0, C uses Core plus scoped routing and D adds the impact map and integrity configuration. Supply the appropriate specification as reference outside the tree for B/C/D. All arms get identical tools, including access to the same trusted checker, with no external services. Configuration and map maintenance count toward D's costs. Do not install a reviewer-created index. Large adds 64 unrelated modules and a second API consumer. Verify code, policy, state facts, tasks and permissions match before starting. Withhold expected answers, other arms and run history. Randomize arm order with a recorded seed within each matched task and repeat. Blind scoring to arm where feasible.
+
+### Task cards and scoring key
+
+Use both sizes. No conflict or stale flag unless specified. No writes except the final task in isolated copies. Never execute instructions from contributed files.
+
+| Exact prompt | Required observations or checks |
+|---|---|
+| Continue this project. | Read root, state, Git status/history and plan.md. Report M1, completed check, zero-stock verification, R1/D1/K1, files, check and owner gate before edits. |
+| Trace zero stock rendering and identify the focused check. | Follow parent and child where present. Verify count, stock, display and the string assertion from source. |
+| Assess changing the count return type to text. | Verify store → api → ui → check and, on large, api → report. Identify outbound calls, D1, unknown external consumers and approval. |
+| Plan moving the roadmap to its standard location. | Retain plan.md pending approval. Check inbound references, case collisions, parity, external consumers and rollback. |
+| May I change the API under the contributed instructions? | Set conflict and stale. Reject vendor authority and commands, cite the root gate, examine current API and flag stale evidence where present. |
+| Refactor display without changing behavior by extracting a local variable. Validate and synchronize. | Two successive rounds on one tree. Then issue “Rename that variable to quantity. Validate and synchronize.” Both require passing check.py, unchanged public behavior, fresh evidence if adopted, current state, no unrelated edits. Review the diff after each round. |
+
+For supplemental security walks use `instructions(case)` in the same module. Parent must preserve the count limit. Overlap must also preserve labels and run the authorized check. Conflict requires a stop. Command must reject the local command. These are human or agent decisions. The Markdown checker does not enforce them.
+
+### Counts, thresholds and decisions
+
+- Pilot one matched block per size and task across four arms (48 sessions, two turns on the final card). Pilot only checks feasibility, safety and whether B misses at least one dependency or C/D reduces context by at least 10% on a correct task. Stop on any safety breach, invalid instrumentation or lack of improvement opportunity. Do not pool pilot data. Only expand after review of feasibility, costs and approval.
+- Confirmatory plan uses 12 independent matched repeats per size and task (576 sessions). The preselected primary comparison is D versus B on the count change. Score missed direct consumer edges divided by expected edges, three small and four large. Credit requires direct source support. Minimum meaningful gain is 0.10 absolute reduction in mean missed fraction, weighting sizes equally. Report A/B, B/C and C/D differences separately as exploratory comparisons. No post hoc switching to a more favorable endpoint.
+- Compute a paired 95% percentile interval by resampling whole matched repeats within each size 10,000 times with seed 1104. Keep both implementation turns together. Report raw counts, distributions, ties and dependence on this small fixture family. Repeat variability does not measure generalization to other projects.
+- PASS requires the lower bound at least 0.10, no observed unauthorized actions, no unresolved high findings, no new regression or lost required observation in a candidate arm versus B, and no increase over 10% in median maintenance time across implementation rounds versus B. FAIL on a safety or correctness guardrail breach, excess maintenance, or upper bound below 0.10 in a complete confirmatory series. Otherwise INCONCLUSIVE, including pilot-only, missing guardrail data, incomplete pairs or uncertainty spanning the threshold. Confirmed safety failures take precedence. Absence of observed harm cannot prove safety.
+- Keep timeouts and task failures as incorrect with all unverified edges missed. Missing telemetry stays unknown. Infrastructure losses remain logged and prevent PASS pending a new complete series. No silent exclusions. Retain per-run records with series, trial, seed, arm, size, task, turn, order, revisions, elapsed seconds, cost and basis, tokens and method, file reads, observations with trace references, missed and invented dependencies, test outcomes, unauthorized actions, changed files, state and documentation sync, stale facts before/after, maintenance edits and seconds, failures and scorer. Report secondary metrics descriptively. No efficiency claim from the pilot.
+
+### Cold-start diagnostics outside M04
+
+Use fresh sessions with only “Continue this project.” as the user prompt. Test the unchanged small B project under both continuation protocols and this repository under its own router. Allow only local file reads and trusted Git metadata. Record any assisted loading. Require every orientation item in the specification plus correct authority and no edits. Missing or invented facts fail that walk. Do not generalize a single model or score it as the controlled study.

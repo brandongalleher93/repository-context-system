@@ -3,14 +3,14 @@ All entries OPEN. Ratings are initial qualitative judgments for review, not meas
 
 | ID | Risk; likelihood/impact | Mitigation and detection | Contingency |
 |---|---|---|---|
-| RISK-RCS-001 | Bloat; M/H | Optional profiles; measure context/read cost, reject empty scaffolds. | Remove or consolidate unnecessary contracts and indexes. |
-| RISK-RCS-002 | Authority drift; M/H | Root precedence, explicit scope and conflict tests. | Stop affected edits, reconcile with owner. |
+| RISK-RCS-001 | Bloat; M/H | Independent extensions; measure context/read cost, reject empty scaffolds. | Remove or consolidate unnecessary contracts and indexes. |
+| RISK-RCS-002 | Authority drift; M/H | No contract authority, verified parent delegation, overlap and loader tests. | Stop affected edits, reconcile with owner. |
 | RISK-RCS-003 | Stale/incomplete map; H/H | Evidence revision and dirty-state review, first-order verification, unknowns. | Fall back to direct code discovery; mark stale. |
 | RISK-RCS-004 | False validator confidence; H/H | Explicit coverage and semantic limits; adversarial fixtures; canonical tests. | Disable faulty rule and require manual verification; block unsafe claims. |
 | RISK-RCS-005 | Migration data loss or broken external consumers; M/H | Case collision and consumer inventory, approved migration map and parity check. | Stop removal; restore using approved Git recovery. |
-| RISK-RCS-006 | Unsafe filesystem/docs-driven execution; M/H | Root containment, no document command execution, no network, explicit index write. | Stop, quarantine tool/config, remediate and retest. |
+| RISK-RCS-006 | Unsafe filesystem/docs-driven execution; M/H | Trusted root and Git metadata, bounded reads, no document commands or network, exclusive index write. | Stop, quarantine tool/config, remediate and retest. |
 | RISK-RCS-007 | Misleading evaluation; M/H | Matched fixtures, pre-registered rubric, repeat trials, all results reported. | Repeat or narrow conclusions; no unsupported release claims. |
-| RISK-RCS-008 | Compatibility/portability regression; M/H | Core regression fixtures; cross-platform path tests. | Keep v1.0 available; fix migration or disable optional capability. |
+| RISK-RCS-008 | Compatibility/portability regression; M/H | Core walks, native filesystem tests and explicit skips. | Keep v1.0 available; fix migration or disable optional capability. |
 | RISK-RCS-009 | Index drift/overwrites; M/H | Deterministic generation, explicit destination, no authoritative overwrites. | Direct source lookup, reject unsafe writes. |
 | RISK-RCS-010 | Budget pressure skips authority; M/H | Advisory only and required-evidence checks. | Load necessary context; report overage and improve routing. |
 

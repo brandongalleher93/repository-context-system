@@ -1,289 +1,52 @@
-# RCS v1.1 Candidate Decision Register
+# RCS v1.1 decision log
 
-Owner accepted the direction on 2026-12-27. Exact implementation-level choices below are PROPOSED pending independent review and owner reconciliation. DEC-RCS-001/002 remain APPROVED in the original specification; no new approval boundary is implied.
+The project owner approved Option C for RD-01 through RD-05 in the consolidated remediation instruction. Approval governs the candidate design. It does not certify implementation, evaluation outcomes or release. [DEC-RCS-001 and 002](../../RCS_SPECIFICATION.md) remain approved. The RD records supersede the candidate proposals listed below. [Original rationale and alternatives at 9757022](https://github.com/brandongalleher93/repository-context-system/blob/9757022cf72b715adfc2cbf9a2d259515125a253/docs/v1.1/DECISION_LOG.md) remain historical evidence. Alternatives below summarize design choices, not verbatim reviewer options.
 
-## DEC-RCS-003 — Hierarchical routing
-- Status: PROPOSED
-- Candidate date: 2026-12-27
+## RD-01 — Authority and instruction security · APPROVED · Option C
 
-### Decision
-Use root-first routing with optional scoped contracts; cross-scope tasks follow every applicable route.
+- **Context and alternatives.** DEC-RCS-003/004 exposed a risk of treating a local route as a grant. Considered a flat router and independent nested authority.
+- **Decision and rationale.** Keep the v1.0 hierarchy and separate navigation from instruction trust. Load all applicable parents. Only reviewed delegations carry root authority. Combine compatible restrictions and checks, stop on conflict, and require human approval for consequential governance changes. This protects parent-only constraints without centralizing all navigation.
+- **Trade-offs and consequences.** More provenance checks and occasional stops. Apply [instruction security](../../RCS_SPECIFICATION.md) to native loaders and Git inspection. Never execute untrusted commands. The checker hashes source internally. Host load order cannot be guaranteed.
+- **Revisit** on loader changes, instruction bypass or missed parent rules. Evidence comes from the four [adversarial cases](../../tools/test_compat.py) and fresh walks, not structural success.
 
-### Context
-Root-only routing becomes unwieldy as components grow.
+## RD-02 — Independent extensions · APPROVED · Option C
 
-### Alternatives considered
-1. Keep root-only routing
-2. require nested routes everywhere
-3. permit selective hierarchy.
+- **Context and alternatives.** DEC-RCS-010 bundled unrelated needs. Considered compulsory profiles and one uniform Core with no extensions.
+- **Decision and rationale.** Keep v1.0 Core implicit and the three layers intact. Independently trial routing, mapping, integrity checks or indexes where a measured benefit or recurring problem warrants it. Small projects may check links alone. Preserve DEC-RCS-007's soft budgets as optional measurement, never permission to omit evidence.
+- **Trade-offs and consequences.** More combinations to verify. Declare actual dependencies, trial measure and removal path under the [migration guide](../../guides/MIGRATION_GUIDE.md). No compulsory files or directory changes for existing projects.
+- **Revisit** on behavioral regressions against 12fb0e8, recurring configuration mistakes or excessive maintenance. Compare both roadmap paths and fresh sessions.
 
-### Rationale
-Selective hierarchy scales without mandatory overhead or changing authority.
+## RD-03 — Tooling and evidence integrity · APPROVED · Option C
 
-### Trade-offs
-Extra navigation hops and potential conflicts.
+- **Context and alternatives.** DEC-RCS-005/006/008 need reproducible evidence and safe output. Considered manual checks alone and a full Markdown parser, dependency graph and replacement engine.
+- **Decision and rationale.** Retain standard-library Python, a documented subset, one ID namespace, outbound evidence with physical source ranges and byte hashes, and bounded local reads. Inbound effects follow by reversing edges. No Git invocation for evidence. Incomplete checks outrank violations. Keep exclusive creation at the reserved destination.
+- **Trade-offs and consequences.** Some legal Markdown and paths require manual review. Changed bytes require rechecking meaning. Index refresh needs manual ownership review. The [CLI contract](TOOLING_AND_EVALUATION.md) and [tests](../../tools/test_rcs.py) define limits. No automatic replacement before demonstrated ownership, validated targets, race resistance and adversarial tests.
+- **Revisit** if native filesystems fail, limits exclude representative projects, unsupported grammar recurs or a concrete integration justifies new commands.
 
-### Consequences
-Root remains entry; conflicts and gaps are surfaced before edits.
+## RD-04 — Empirical validation and traceability · APPROVED · Option C
 
-### Revisit when
-Cold tests show routing ambiguity or excessive reads.
+- **Context and alternatives.** DEC-RCS-011's paired comparison could hide the cost of individual extensions. Considered intuition and a single before/after comparison.
+- **Decision and rationale.** Use the [preregistered A–D progression](TOOLING_AND_EVALUATION.md) and retain all failures. Comparisons isolate the incremental routing and evidence costs. Trace requirements through the [review matrix](REVIEW_BRIEF.md) to milestones and tests.
+- **Trade-offs and consequences.** More trials and wider uncertainty on small samples. Start with zero-fee pilots. Stop without positive evidence, preserve safety gates and separate implementation checks from independent release checks.
+- **Revisit** if reproducibility, power, fixture realism or resource requirements change. Amend before new data and keep the original series separate.
 
-### Evidence
-See [comparative research](RESEARCH.md).
+## RD-05 — Self-governance and migration · APPROVED · Option C
 
----
+- **Context and alternatives.** DEC-RCS-009 addressed moves but this repository lacked its own orientation path. Considered remaining a template library only or installing every extension here.
+- **Decision and rationale.** Use trusted root instructions and current state, with integrity validation for recurring cross-document checks. Retain the existing milestone path. Require recoverable, consumer-aware migration and removal. Pin [research](RESEARCH.md) separately from normative rules.
+- **Trade-offs and consequences.** Maintain one router, state pointer and input list. Exercise cold starts and record failures. Never infer licensing from external examples.
+- **Revisit** on broken orientation, drift, changed consumer obligations or evidence that the extension costs more than it saves.
 
-## DEC-RCS-004 — Local context contracts
-- Status: PROPOSED
-- Candidate date: 2026-12-27
+## Earlier owner-approved Copilot decisions
 
-### Decision
-Use a small explicit contract for each justified scope, linked from its parent/router.
+| Decision | Continuing effect |
+|---|---|
+| 1 · Practical thresholds | RD-04 extends paired evaluation to four arms with explicit outcomes and missing-data rules. |
+| 2 · Controlled writes | RD-03 narrows generated writes to exclusive creation because a marker cannot establish ownership. |
+| 3 · Migration gates | RD-05 and RD-04 require implementer evidence before handoff and an independent M05 recheck before release. |
+| 4 · Resolution | RD-03 fixes the base by field type, requires unique IDs and refuses ambiguous aliases. |
+| 5 · Incremental CLI | RD-03 adds read-only audit for staged copies to check and create. The earlier inventory proposal remains partly manual because filesystem scans cannot establish intent or unseen consumers. Status, map display and automatic migration remain deferred pending demonstrated need. |
 
-### Context
-Agents need boundaries, inputs, exclusions, checks and escalation rules.
+## Pending owner decision — licensing
 
-### Alternatives considered
-1. Inline everything in root
-2. duplicate full specs locally
-3. use linked scoped contracts.
-
-### Rationale
-A focused contract makes context selection auditable without duplication.
-
-### Trade-offs
-Contracts require maintenance and explicit scope resolution.
-
-### Consequences
-Contracts inherit higher authority; no permission expansion or duplicated specs.
-
-### Revisit when
-Contracts grow into encyclopedias or fail cross-scope tasks.
-
-### Evidence
-See [comparative research](RESEARCH.md).
-
----
-
-## DEC-RCS-005 — Evidence-backed dependency maps
-- Status: PROPOSED
-- Candidate date: 2026-12-27
-
-### Decision
-Offer optional first-order records distinguishing verified, inferred and unknown relationships with source revision evidence.
-
-### Context
-Large projects have non-obvious effects across code and documentation.
-
-### Alternatives considered
-1. Rely on source search only
-2. mandate exhaustive hand-maintained maps
-3. adopt selective verified maps.
-
-### Rationale
-Selective maps guide investigation without pretending to be complete or authoritative.
-
-### Trade-offs
-Evidence can age; verification costs time.
-
-### Consequences
-Recheck source and inbound/outbound effects; do not infer independence from absence; planned is not implemented.
-
-### Revisit when
-Stale maps mislead, or automated extraction becomes reliable.
-
-### Evidence
-See [comparative research](RESEARCH.md).
-
----
-
-## DEC-RCS-006 — Automated integrity checks
-- Status: PROPOSED
-- Candidate date: 2026-12-27
-
-### Decision
-Define an optional local, read-only structural validator with explicit rule coverage and text diagnostics. Revisit machine-readable findings when a concrete integration needs them.
-
-### Context
-Manual link, ID and state-reference checks are error-prone.
-
-### Alternatives considered
-1. Manual review only
-2. require language-specific tooling
-3. portable optional validator.
-
-### Rationale
-Mechanical checks are repeatable and can supplement any stack.
-
-### Trade-offs
-False positives and incomplete semantic coverage.
-
-### Consequences
-No autofix, network, shell execution or approval inference by default; tests and review still required.
-
-### Revisit when
-Frequent false positives or portability issues.
-
-### Evidence
-See [comparative research](RESEARCH.md).
-
----
-
-## DEC-RCS-007 — Context budgets
-- Status: PROPOSED
-- Candidate date: 2026-12-27
-
-### Decision
-Permit advisory project/task budgets with transparent measurement and explicit overage.
-
-### Context
-Context consumption matters but completeness outranks reduction.
-
-### Alternatives considered
-1. No measurement
-2. hard token caps
-3. advisory budgets.
-
-### Rationale
-Soft warnings encourage efficient routing without omitting critical evidence.
-
-### Trade-offs
-Token accounting varies by model and tooling.
-
-### Consequences
-Required authority, security and evidence always take precedence; record method and missing measurements.
-
-### Revisit when
-Benchmarks indicate budgets are counterproductive or poorly calibrated.
-
-### Evidence
-See [comparative research](RESEARCH.md).
-
----
-
-## DEC-RCS-008 — Derived navigation indexes
-- Status: PROPOSED
-- Candidate date: 2026-12-27
-
-### Decision
-Offer reproducible indexes generated from authoritative records; no editable duplicated facts.
-
-### Context
-Manual indexes drift as documentation evolves.
-
-### Alternatives considered
-1. Manual indexes only
-2. mandatory global generated graph
-3. selective generated indexes.
-
-### Rationale
-Selective generation improves discoverability with less synchronization work.
-
-### Trade-offs
-New tooling/configuration and potentially noisy diffs.
-
-### Consequences
-Regenerate deterministically; direct source lookup on stale data; generated status cannot authorize work.
-
-### Revisit when
-Indexes fail to reduce discovery cost or become costly to maintain.
-
-### Evidence
-See [comparative research](RESEARCH.md).
-
----
-
-## DEC-RCS-009 — Migration safeguards
-- Status: PROPOSED
-- Candidate date: 2026-12-27
-
-### Decision
-Require evidence-based path inventory, case collision checks, consumer review, parity and approval gates before consequential moves/removals.
-
-### Context
-Moving legacy files can break unseen consumers and lose information.
-
-### Alternatives considered
-1. Rename freely
-2. require total restructuring
-3. incremental migration with path safety.
-
-### Rationale
-Incremental migration protects working repos and existing automation.
-
-### Trade-offs
-More review before risky moves.
-
-### Consequences
-Preserve unrelated changes and history; stop if external consumer risks are unresolved.
-
-### Revisit when
-Migration tests expose missed consumers or platform-specific failures.
-
-### Evidence
-See [comparative research](RESEARCH.md).
-
----
-
-## DEC-RCS-010 — Adoption profiles
-- Status: PROPOSED
-- Candidate date: 2026-12-27
-
-### Decision
-Keep Core equivalent to v1.0; Extended adds selective scoped context; Advanced adds mapping and optional tooling where justified.
-
-### Context
-A single mandatory structure creates needless bureaucracy.
-
-### Alternatives considered
-1. One fixed structure
-2. arbitrary unlabelled capabilities
-3. three lightweight profiles with opt-in capabilities.
-
-### Rationale
-Profiles communicate expectations without imposing empty scaffolding.
-
-### Trade-offs
-Profiles could become fuzzy or over-prescriptive.
-
-### Consequences
-Core is implicit. Record adopted extensions and their profile in the root router. No required migration or weakening of governance.
-
-### Revisit when
-Profiles cease to reflect practical project needs.
-
-### Evidence
-See [comparative research](RESEARCH.md).
-
----
-
-## DEC-RCS-011 — Empirical validation
-- Status: PROPOSED
-- Candidate date: 2026-12-27
-
-### Decision
-Use identical baseline/task fixtures and predefined evaluation criteria to compare v1.0/v1.1 before release.
-
-### Context
-Architectural plausibility does not establish performance.
-
-### Alternatives considered
-1. Release on intuition
-2. compare uncontrolled live projects
-3. run controlled cold-start and implementation evaluations.
-
-### Rationale
-Paired tests reduce bias and let us detect regressions before release.
-
-### Trade-offs
-Repeated trials cost effort and model results vary.
-
-### Consequences
-No performance claims until evidence is recorded; block release on safety/correctness regression or unresolved results.
-
-### Revisit when
-Evaluation fails reproducibility or new model behavior changes materially.
-
-### Evidence
-See [comparative research](RESEARCH.md).
+No RCS license has been selected or approved. The owner must decide applicable terms and distribution implications before M05. External attribution conveys no licensing decision for RCS.
