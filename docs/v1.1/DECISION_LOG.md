@@ -37,6 +37,15 @@ The project owner approved Option C for RD-01 through RD-05 in the consolidated 
 - **Trade-offs and consequences.** Maintain one router, state pointer and input list. Exercise cold starts and record failures. Never infer licensing from external examples.
 - **Revisit** on broken orientation, drift, changed consumer obligations or evidence that the extension costs more than it saves.
 
+## RD-06 — Evidence-gated extension acceptance · APPROVED by project owner
+
+- **Context and alternatives.** [Claude REV-RCS-005](REVIEW_BRIEF.md) identified that prototype work preceded evidence of need. Accepting the bundle on implementation or aggregate results could entrench unnecessary complexity. Removing prototypes until demand is proven would discard working comparisons and engineering effort.
+- **Decision and rationale.** Preserve prototypes as experimental. Extend RD-02’s independent adoption rule to canonical acceptance. Establish Core behavior first, then require a demonstrated problem and measurable incremental value for each extension. Retain RD-04’s A–D study and add isolated comparisons because D changes multiple inputs.
+- **Trade-offs and consequences.** Additional comparisons cost review time and can delay acceptance. Use inexpensive pilots to stop unpromising work early. Apply the [roadmap gates](ROADMAP.md) and [REQ-RCS-014](TOOLING_AND_EVALUATION.md) before promoting any scope. Keep existing trials, including this repository’s integrity checks, separate from acceptance. No retroactive evidence claim or release authorization follows.
+- **Revisit** when baseline behavior, threat model, maintenance burden or use cases change, independent replication conflicts, or the design cannot isolate an effect. Preserve earlier results and approve revised criteria before a new series.
+
+**Initial disposition under RD-06 — defer all four canonical decisions.** The [evidence register](TOOLING_AND_EVALUATION.md) records the missing comparisons for contracts, maps, validation and indexes. The [diagnostics](RESEARCH.md) leave Core behavior open. Reassess each scope independently after M01 and its pilot.
+
 ## Earlier owner-approved Copilot decisions
 
 | Decision | Continuing effect |

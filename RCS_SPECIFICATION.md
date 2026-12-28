@@ -1,6 +1,6 @@
 # Repository Context System (RCS) v1.1 — Review Candidate
 
-> v1.0 remains released. The owner approved [RD-01 through RD-05](docs/v1.1/DECISION_LOG.md) for this candidate. Release, licensing and performance remain separate questions.
+> v1.0 remains released. The owner approved [RD-01 through RD-06](docs/v1.1/DECISION_LOG.md) for this candidate. Release, licensing and performance remain separate questions.
 
 ## Purpose
 RCS is a project-agnostic repository context architecture for solo and small-team software development. It lets a capable coding agent enter a repository cold, orient itself, load only relevant context, respect authority boundaries, implement bounded work, validate it, and synchronize repository knowledge without relying on prior chat history.
@@ -38,6 +38,8 @@ Core is implicit. Existing v1.0 projects need no migration, new files, dependenc
 | Impact mapping | Missed consumers or repeated discovery | Evidence from source and a route from root or relevant contracts |
 | Integrity validation | Broken references or drift | Reviewed input list and checker runtime. A small project can use this alone. |
 | Navigation indexes | Repeated ID lookups | Canonical records and deterministic generator. The pilot shares the validation parser and internally checks inputs. No separate adoption of routine validation required. |
+
+Under RD-06, local trials and working prototypes confer no canonical status. Each extension remains experimental until the owner records demonstrated need, incremental value against a matched baseline, acceptable costs and independent review under [REQ-RCS-014](docs/v1.1/TOOLING_AND_EVALUATION.md). No discovery or token gain compensates for a correctness, governance or security failure. This gate governs RCS maintainers and adds no Core adoption duties.
 
 No extension requires a physical folder per subsystem. See [migration and removal](guides/MIGRATION_GUIDE.md).
 

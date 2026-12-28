@@ -2,11 +2,11 @@
 
 ## Source and scope
 
-Claude’s *RCS v1.1 Independent Architectural Review* (28 December 2026, owner-supplied Markdown, SHA-256 `4303b03916beea61c8b09df5bb1293cd2c494afadb7e54ae22bbbc4427679e47`) assessed `317d242` against v1.0 `12fb0e8ba106c2630a95e959e4342e50a55ea1a8`. The matrix retains the original IDs, final severities and finding types. It assesses implementation at `93f3df47255edfe7ed525cb23f2fec47add77d20`. These are the implementer’s dispositions, not a second review by Claude. The [internal research notes](RESEARCH.md) and five Copilot decisions are separate records.
+Claude’s *RCS v1.1 Independent Architectural Review* (28 December 2026, owner-supplied Markdown, SHA-256 `4303b03916beea61c8b09df5bb1293cd2c494afadb7e54ae22bbbc4427679e47`) assessed `317d242` against v1.0 `12fb0e8ba106c2630a95e959e4342e50a55ea1a8`. The matrix retains the original IDs, final severities and finding types. The RD-06 disposition supplements the original assessment. The matrix assesses implementation at `93f3df47255edfe7ed525cb23f2fec47add77d20`. These are the implementer’s dispositions, not a second review by Claude. The [internal research notes](RESEARCH.md) and five Copilot decisions are separate records.
 
 The [approved decisions](DECISION_LOG.md) govern design. **Addressed** means the finding’s acceptance criterion is met within that design, including explicit alternatives the review allows. **Partially addressed** identifies a remaining gap or missing acceptance evidence. **Unresolved** means the specific decision gate is absent. **Requires owner input** reserves the outstanding decision for the owner. No row grants milestone or release approval.
 
-**Disposition of 18 findings** — 7 addressed, 9 partially addressed, 1 unresolved and 1 requiring owner input. Claude grouped 001–005 as M01 blockers, 006–011 for resolution before M02/M03 and 012 before M04. Keep M01 open. For independent verification, report the affected section, failure case, evidence, severity and remaining acceptance check. Use the original ID when revisiting a finding.
+**Disposition of 18 findings** — 8 addressed, 9 partially addressed, 0 unresolved and 1 requiring owner input. Claude grouped 001–005 as M01 blockers, 006–011 for resolution before M02/M03 and 012 before M04. Keep M01 open. For independent verification, report the affected section, failure case, evidence, severity and remaining acceptance check. Use the original ID when revisiting a finding.
 
 ## Claude findings
 
@@ -18,7 +18,7 @@ Evidence comes from the [specification](../../RCS_SPECIFICATION.md), [root](../.
 | REV-RCS-002 · High · Gap | Native nested instructions can override root | Addressed | RD-01 requires review of every parent and explicit root delegation. No delegation is active here. The tool-specific limitations below satisfy Claude’s documented-limit alternative. No native precedence test is claimed. |
 | REV-RCS-003 · High · Contradiction | Scope resolution blocks compatible work or skips parents | Partially addressed | RD-01 combines compatible checks and restrictions and stops conflicting work. `instructions` supplies parent, overlap and conflict cases. `test_instruction_cases` checks fixture contents and structure only. Observe proceed, stop and inherited restriction behavior in fresh agents. |
 | REV-RCS-004 · Medium · Gap | New duties without opt-in | Partially addressed | RD-02 keeps implicit Core, Work at Layer 3 and seven unchanged templates. See the compatibility delta below. The [recorded walks](RESEARCH.md) failed. An unchanged v1.0 project still needs a successful unassisted cold start. Claude revised this severity from High. |
-| REV-RCS-005 · High · Recommendation | Building maps and tooling before demonstrating need | Unresolved | RD-02 lists adoption triggers. RD-04 tests a contracts-only arm and stops expansion if B misses no dependencies. The [roadmap](ROADMAP.md) still places M04 after M02/M03. No pre-M02 go/no-go threshold or measured routing failure justifies building the prototype first. The diagnostic approval errors do not show that maps help. |
+| REV-RCS-005 · High · Recommendation | Building maps and tooling before demonstrating need | Addressed | Owner-approved [RD-06](DECISION_LOG.md) reconciles sequencing prospectively. The [roadmap](ROADMAP.md) requires Core evidence and separate pilot decisions before advancement. REQ-RCS-014 requires isolated confirmation before acceptance. Existing prototypes remain experimental. No prior need or benefit is inferred. Independent review and trials remain pending. |
 | REV-RCS-006 · High · Gap | Instruction injection through contracts or generated text | Partially addressed | RD-01 treats contributions and generated content as data. The template points to approved checks. RISK-RCS-006 covers document execution. `test_inert_content` concerns the checker. The command fixture uses CLAUDE.md, not a hostile CONTEXT.md. An agent rejecting an injected contract command remains unverified. |
 | REV-RCS-007 · High · Gap | Git state inspection can execute code | Addressed | RD-01/03 use isolated Python and in-process hashing. The disposable monitor check below had no side effects. `test_trusted_inspection` separately exercises fixed Git commands in a trusted clone. Hostile Git metadata remains outside the agent’s allowed inspection environment. |
 | REV-RCS-008 · High · Gap | An in-root destination can overwrite protected files | Partially addressed | RD-03 permits only exclusive creation of root rcs-index.tsv. Redirect attempts below failed. `test_index`, `test_symlink_boundaries`, `test_resource_limits` and `test_publish_collision` cover existing files, aliases, bounds and competing publication. A competing destination is distinct from a directory swap. Native junctions and hostile tree races lack acceptance evidence. |
@@ -62,7 +62,7 @@ Required coverage is the configured documents and their supported records, refer
 | No | None observed | 2 | `test_coverage` missing input |
 | No | Present | 2 | `test_incomplete_precedes_violation` unresolved milestone and unusable index |
 
-### Requirement coverage for 013
+### Requirement coverage for 013 and 014
 
 References use [REQ-RCS numbers](TOOLING_AND_EVALUATION.md). Status describes verification scope, not requirement approval. A named walkthrough is a test specification until an observed result is recorded.
 
@@ -81,6 +81,7 @@ References use [REQ-RCS numbers](TOOLING_AND_EVALUATION.md). Status describes ve
 | 011 | 03 | M03 | `test_no_side_effects` and exit precedence pass. |
 | 012 | 04 | M04 | `test_equivalent_arms` checks input parity. Eight-session pilot pending. |
 | 013 | 04/05 | M03 | `test_audit` and `test_migration_rehearsal` pass. Independent M05 recheck pending. |
+| 014 | 02/04/06 | M01–M05 | Baseline, pilot, confirmation and release gates defined. All four extensions deferred pending independent evidence. |
 
 ### Separate review advice
 
