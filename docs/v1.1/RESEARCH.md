@@ -20,12 +20,14 @@ Both favor selective loading, lightweight routers, persistent plain-file state, 
 No proof of efficiency, security or performance superiority; the comparison is qualitative. Evaluate using matched fixtures.
 
 
-## Candidate reconciliation against draft 317d242 (implementation review only)
+## Internal implementation review of 317d242
 
-- REV-RCS-001 (High) — Specification, Scoped Context. Starting at the closest contract can skip parent constraints. Adopt ICM's progressive routing with explicit parent traversal. Exercise overlapping scopes before acceptance. Keep Work as Layer 3 for existing references. Reject mandatory folder contracts and fixed token ceilings because sparse projects would pay for unused structure.
-- REV-RCS-002 (High) — Tooling, CLI proposal. A configured replacement path could target a canonical document. Prefer exclusive publication at one reserved name over marker-based replacement. Test refusal even when the target looks generated. The cost is manual refresh.
-- REV-RCS-003 (Medium) — Scoped guide, Mapping creation. A commit label alone misses dirty evidence. Check cited byte revisions and review callers manually. Exercise a changed source without committing. Defer full graph generation and Git integration until repeated investigations demonstrate value. Uncited consumers can still change.
-- REV-RCS-004 (Medium) — Tooling, Findings. Arbitrary Markdown and prose IDs have no reliable implicit namespace. Restrict automated coverage to selected documents and explicit structured fields. Test ambiguous paths and typed references. Review unannotated material by hand. No independent evaluation or efficiency claim follows from these checks.
+These four historical notes originally reused REV-RCS-001 through 004. The IMPL labels below distinguish them from [Claude’s original findings](REVIEW_BRIEF.md). Their numbers and severities belong to the internal review only.
+
+- IMPL-001 (High) — Specification, Scoped Context. Starting at the closest contract can skip parent constraints. Adopt ICM's progressive routing with explicit parent traversal. Exercise overlapping scopes before acceptance. Keep Work as Layer 3 for existing references. Reject mandatory folder contracts and fixed token ceilings because sparse projects would pay for unused structure.
+- IMPL-002 (High) — Tooling, CLI proposal. A configured replacement path could target a canonical document. Prefer exclusive publication at one reserved name over marker-based replacement. Test refusal even when the target looks generated. The cost is manual refresh.
+- IMPL-003 (Medium) — Scoped guide, Mapping creation. A commit label alone misses dirty evidence. Check cited byte revisions and review callers manually. Exercise a changed source without committing. Defer full graph generation and Git integration until repeated investigations demonstrate value. Uncited consumers can still change.
+- IMPL-004 (Medium) — Tooling, Findings. Arbitrary Markdown and prose IDs have no reliable implicit namespace. Restrict automated coverage to selected documents and explicit structured fields. Test ambiguous paths and typed references. Review unannotated material by hand. No independent evaluation or efficiency claim follows from these checks.
 
 ## Self-adoption case study · diagnostic, outside M04
 
