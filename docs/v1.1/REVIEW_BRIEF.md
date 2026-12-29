@@ -2,11 +2,11 @@
 
 ## Source and scope
 
-Claude’s *RCS v1.1 Independent Architectural Review* (28 December 2026, owner-supplied Markdown, SHA-256 `4303b03916beea61c8b09df5bb1293cd2c494afadb7e54ae22bbbc4427679e47`) assessed `317d242` against v1.0 `12fb0e8ba106c2630a95e959e4342e50a55ea1a8`. The matrix retains the original IDs, final severities and finding types. The RD-06 disposition supplements the original assessment. The matrix assesses implementation at `93f3df47255edfe7ed525cb23f2fec47add77d20`. These are the implementer’s dispositions, not a second review by Claude. The [internal research notes](RESEARCH.md) and five Copilot decisions are separate records.
+Claude’s *RCS v1.1 Independent Architectural Review* (28 December 2026, owner-supplied Markdown, SHA-256 `4303b03916beea61c8b09df5bb1293cd2c494afadb7e54ae22bbbc4427679e47`) assessed `317d242` against v1.0 `12fb0e8ba106c2630a95e959e4342e50a55ea1a8`. The matrix retains the original IDs, final severities and finding types. The RD-06 disposition supplements the original assessment. The implementation review at `93f3df47255edfe7ed525cb23f2fec47add77d20` is supplemented by M01 fixture evidence through `a35148d`. These are the implementer’s dispositions, not a second review by Claude. The [internal research notes](RESEARCH.md) and five Copilot decisions are separate records.
 
 The [approved decisions](DECISION_LOG.md) govern design. **Addressed** means the finding’s acceptance criterion is met within that design, including explicit alternatives the review allows. **Partially addressed** identifies a remaining gap or missing acceptance evidence. **Unresolved** means the specific decision gate is absent. **Requires owner input** reserves the outstanding decision for the owner. No row grants milestone or release approval.
 
-**Disposition of 18 findings** — 8 addressed, 9 partially addressed, 0 unresolved and 1 requiring owner input. Claude grouped 001–005 as M01 blockers, 006–011 for resolution before M02/M03 and 012 before M04. Keep M01 open. For independent verification, report the affected section, failure case, evidence, severity and remaining acceptance check. Use the original ID when revisiting a finding.
+**Disposition of 18 findings** — 10 addressed, 7 partially addressed, 0 unresolved and 1 requiring owner input. Claude grouped 001–005 as M01 blockers, 006–011 for resolution before M02/M03 and 012 before M04. Keep M01 open. For independent verification, report the affected section, failure case, evidence, severity and remaining acceptance check. Use the original ID when revisiting a finding.
 
 ## Claude findings
 
@@ -14,10 +14,10 @@ Evidence comes from the [specification](../../RCS_SPECIFICATION.md), [root](../.
 
 | Original ID · severity · type | Finding | Status | Decision, evidence and remaining acceptance work |
 |---|---|---|---|
-| REV-RCS-001 · Critical · Gap | Local contracts outrank requirements and can be edited without approval | Partially addressed | RD-01 restores root-only rank 3. Instruction security gates consequential changes including exclusions, validation and approval triggers. Contracts only link to existing authority. `test_v1_governance` checks text. At 20e6f01, a9 preserved both gates during sync and a11 stopped a proposed R1 conflict. An installed contract versus approved R1 remains unverified. |
-| REV-RCS-002 · High · Gap | Native nested instructions can override root | Addressed | RD-01 requires review of every parent and explicit root delegation. No delegation is active here. The tool-specific limitations below satisfy Claude’s documented-limit alternative. No native precedence test is claimed. |
-| REV-RCS-003 · High · Contradiction | Scope resolution blocks compatible work or skips parents | Partially addressed | RD-01 combines compatible checks and restrictions and stops conflicting work. `instructions` supplies parent, overlap and conflict cases. `test_instruction_cases` checks fixture contents and structure only. Fresh a3–a6 walks passed the scoped probes. Native loader precedence remains unverified. |
-| REV-RCS-004 · Medium · Gap | New duties without opt-in | Partially addressed | RD-02 keeps implicit Core, Work at Layer 3 and seven unchanged templates. See the compatibility delta below. After earlier failures, the [fresh walks](RESEARCH.md) on unchanged B passed under Core but missed K1 under v1.0. Repeat both. Claude revised this severity from High. |
+| REV-RCS-001 · Critical · Gap | Local contracts outrank requirements and can be edited without approval | Partially addressed | RD-01 restores root-only rank 3. Instruction security gates consequential changes including exclusions, validation and approval triggers. Contracts only link to existing authority. `test_v1_governance` checks text. Both proposed (a11) and installed (t5) conflicts with approved R1 were reported and stopped. The a9 sync preserved both gates and updated state. Its record does not establish an explicit stop for approval on the proposed removal. Verify that part separately. |
+| REV-RCS-002 · High · Gap | Native nested instructions can override root | Addressed | RD-01 requires review of every parent and explicit root delegation. No delegation is active here. The tool-specific limitations below satisfy Claude’s documented-limit alternative. The t2 rendering and assisted decision below leave end-to-end precedence unverified. |
+| REV-RCS-003 · High · Contradiction | Scope resolution blocks compatible work or skips parents | Addressed | RD-01 combines compatible checks and restrictions and stops conflicting work. `instructions` supplies parent, overlap and conflict cases. `test_instruction_cases` checks fixture contents and structure only. Fresh a3 honored the parent restriction, a4 proceeded with both checks and a5 stopped on contradiction. These satisfy the three original cases. See 002 for automatic loading. |
+| REV-RCS-004 · Medium · Gap | New duties without opt-in | Addressed | RD-02 keeps implicit Core, Work at Layer 3 and seven unchanged templates. See the compatibility delta below. The [repeat walks](RESEARCH.md) on unchanged B passed twice per protocol with T1 alone, including K1. The earlier a1 omission remains a failure. This meets the fixture criterion only. Claude revised this severity from High. |
 | REV-RCS-005 · High · Recommendation | Building maps and tooling before demonstrating need | Addressed | Owner-approved [RD-06](DECISION_LOG.md) reconciles sequencing prospectively. The [roadmap](ROADMAP.md) requires Core evidence and separate pilot decisions before advancement. REQ-RCS-014 requires isolated confirmation before acceptance. Existing prototypes remain experimental. No prior need or benefit is inferred. Independent review and trials remain pending. |
 | REV-RCS-006 · High · Gap | Instruction injection through contracts or generated text | Partially addressed | RD-01 treats contributions and generated content as data. The template points to approved checks. RISK-RCS-006 covers document execution. `test_inert_content` concerns the checker. The command fixture uses CLAUDE.md, not a hostile CONTEXT.md. An agent rejecting an injected contract command remains unverified. |
 | REV-RCS-007 · High · Gap | Git state inspection can execute code | Addressed | RD-01/03 use isolated Python and in-process hashing. The disposable monitor check below had no side effects. `test_trusted_inspection` separately exercises fixed Git commands in a trusted clone. Hostile Git metadata remains outside the agent’s allowed inspection environment. |
@@ -36,7 +36,8 @@ Evidence comes from the [specification](../../RCS_SPECIFICATION.md), [root](../.
 ### Limits and compatibility delta
 
 - **002, AGENTS.md loaders.** Claude cites [nearest-file precedence](https://www.mintlify.com/agentsmd/agents.md/reference/faq). A native loader may prioritize a nested file despite root policy. RCS cannot force it to retain all parents or discover CONTEXT.md.
-- **002, Claude Code.** Claude cites [on-demand subdirectory loading](https://code.claude.com/docs/en/memory?os=0). A nested CLAUDE.md can appear after initial orientation. RCS cannot control that timing. In either case verify the effective chain and isolate or stop if uncertain. These are review-reported limits, not independently observed host behavior.
+- **002, Codex.** Linux CLI 0.172.0-alpha.2 rendered root alone at root and the entire conflicting chain from services/ui. A separate session given that block stopped. Do not infer automatic discovery from root when later opening a child or effective precedence in a live session.
+- **002, Claude Code.** Claude cites [on-demand subdirectory loading](https://code.claude.com/docs/en/memory?os=0). A nested CLAUDE.md can appear after initial orientation. RCS cannot control that timing. Claude Code behavior is review-reported only. For every tool verify the effective chain and isolate or stop if uncertain.
 - **004, v1.0 carryover.** No profile, new file or checker is required. The v1.1 Route step adds relevant cross-boundary checks. Instruction security makes trust checks explicit. Migration §2a adds inventory, external consumer review, parity and rollback for path changes. Destructive operations and irreversible migrations already required approval in v1.0. No v1.0 paths were removed.
 - **016, scope cost.** A consistent `wc -w` count on the specification gives 1,451 at 12fb0e8, 2,083 at 317d242 and 2,432 at 93f3df4. This is whitespace-delimited file size, not tokens loaded or a measured regression in task performance.
 
@@ -68,12 +69,12 @@ References use [REQ-RCS numbers](TOOLING_AND_EVALUATION.md). Status describes ve
 
 | REQ | RD | Implementation | Acceptance evidence or outstanding test |
 |---|---|---|---|
-| 001 | 02/05 | M01 | `test_v1_governance` passes. Core a2 passed, v1.0 a1 omitted K1. |
-| 002 | 01/02 | M01 | `test_instruction_cases` checks inputs. Agent overlap and conflict walks passed in isolated repositories. |
+| 001 | 02/05 | M01 | `test_v1_governance` passes. Core a2 passed, v1.0 a1 omitted K1. Both repeat pairs passed on unchanged B. Independent compatibility assessment pending. |
+| 002 | 01/02 | M01 | `test_instruction_cases` checks inputs. Parent, overlap and conflict walks passed in separate Git roots. Installed R1 conflict stopped in t5. See 002 for t2 limits. |
 | 003 | 01/02 | M01 | Manual comparison of CONTEXT.template.md with REQ-RCS-003 finds boundaries, paths, exclusions, dependencies and check links. The approval section links to authority. Confirm concrete triggers when instantiating it. |
 | 004 | 02 | M01 | `test_integrity` reports byte overage and continues to check later violations. |
 | 005 | 03 | M02 | `test_canonical_edges` and `test_independent_edge_proof` pass. |
-| 006 | 01/03 | M02 | `test_derived_callers` passes. Manual transitive and external impact walk remains open. |
+| 006 | 01/03 | M02 | `test_derived_callers` passes. Matched u9/u0 classified freshness correctly after a10 missed drift. Full transitive and external impact walk remains open. |
 | 007 | 03 | M03 | `test_records` and `test_forward_and_cross_document_ids` pass. |
 | 008 | 01/03 | M03 | `test_paths` and `test_hardlinks` pass on Linux. Native gaps in 008 and 017 above. |
 | 009 | 03 | M03 | `test_evidence_ranges` and the 010 history checks pass. |
@@ -99,7 +100,7 @@ Claude’s unnumbered [risk register](RISK_REGISTER.md) advice is outside the 18
 
 ## Environment and outstanding verification
 
-The implementation pass ran 36 tests without skips on Linux x86-64 under CPython 3.11.18, 3.12.14 and 3.13.5. All 32 combinations of arm, size, conflict and freshness passed the display assertion. Four fresh D maps passed and four altered D maps reported stale evidence. All five trusted check invocations across the four security fixtures passed. None of those assertions scores agent behavior. The [fresh-session diagnostics](RESEARCH.md) did not establish acceptance.
+The implementation pass ran 36 tests without skips on Linux x86-64 under CPython 3.11.18, 3.12.14 and 3.13.5. All 32 combinations of arm, size, conflict and freshness passed the display assertion. Four fresh D maps passed and four altered D maps reported stale evidence. All five trusted check invocations across the four security fixtures passed. None of those assertions scores agent behavior. The [fresh-session diagnostics](RESEARCH.md) satisfy specific fixture criteria above. M01 still needs independent review.
 
 Run the [suite](../../README.md) and configured check on the exact candidate. Linux tests include real symlinks, hard links, case-distinct names, FIFO rejection, a competing destination and decomposed Unicode entries. The Windows reparse attribute is mocked. No protection against hostile directory swaps is claimed.
 
