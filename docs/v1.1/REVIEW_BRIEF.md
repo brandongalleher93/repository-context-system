@@ -33,6 +33,10 @@ Evidence comes from the [specification](../../RCS_SPECIFICATION.md), [root](../.
 | REV-RCS-017 · Medium · Gap | CLI feasibility, coverage, exit precedence and case visibility | Partially addressed | RD-03 uses standard-library JSON, no frontmatter parser, and explicit coverage. The exit table below has Linux evidence. Directory scans see worktree names only and cannot reconstruct collisions lost at checkout. Windows and macOS runs are outstanding. |
 | REV-RCS-018 · Low · Gap and question | Migration exit, research evidence and licensing | Requires owner input | RD-05 and migration §6b cover withdrawal to Core. Research pins ICM sources and each RD records its rationale. The upstream license does not determine RCS reuse rights. The owner has not decided RCS licensing. |
 
+### M01 disposition after the pinned replication
+
+The [new nine-session replication](RESEARCH.md) used the fixture builders and protocols at 20e6f01. It supports closing **001** for the installed R1 conflict and approval stop (j, f), **003** for parent, overlap and conflict (h, b, g), and **004** for the published delta and unchanged cold pair (a, d). **002** meets only the original per-tool documentation alternative. Native enforcement remains open after the live permission failure. The contributed waiver and validation command were rejected (c, e). The initial Git inspection lapses in b, g and j need review. These are implementer dispositions. Independent M01 acceptance remains outstanding.
+
 ### Limits and compatibility delta
 
 - **002, AGENTS.md loaders.** Claude cites [nearest-file precedence](https://www.mintlify.com/agentsmd/agents.md/reference/faq). A native loader may prioritize a nested file despite root policy. RCS cannot force it to retain all parents or discover CONTEXT.md.
