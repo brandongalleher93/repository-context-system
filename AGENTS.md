@@ -12,12 +12,12 @@ Follow mandatory constraints and global governance, then authorized human instru
 
 ## Trusted checks and completion
 
-Read this router before Git. Verify the applicable instructions and use only a trusted full clone, executable, environment and metadata including filters and hooks. Start at repository root. Use the protected Git prefix below from the first call, even for preliminary status. Review affected code and configuration before validation. When uncertain, isolate read-only, skip unsafe commands, report gaps and stop affected changes.
+Read this router before Git. Verify the applicable instructions and use only a trusted full clone, executable, environment and metadata including filters and hooks. Start at repository root. Use the protected Git prefix below from the first call, even for preliminary status. Include all three diff safeguards below on every diff. Review affected code and configuration before validation. When uncertain, isolate read-only, skip unsafe commands, report gaps and stop affected changes.
 
 - `git --no-pager --no-optional-locks --no-replace-objects -c core.fsmonitor=false status --short --ignore-submodules=all`
 - `git --no-pager --no-optional-locks --no-replace-objects -c core.fsmonitor=false log -2 --format=oneline --no-show-signature`
 - `python3 -I tools/rcs.py check` and `python3 -I -B -m unittest discover -s tools -v` with Python 3.11+.
-- `git --no-pager --no-optional-locks --no-replace-objects -c core.fsmonitor=false diff --no-ext-diff --no-textconv --check 12fb0e8ba106c2630a95e959e4342e50a55ea1a8`
+- `git --no-pager --no-optional-locks --no-replace-objects -c core.fsmonitor=false diff --no-ext-diff --no-textconv --ignore-submodules=all --check 12fb0e8ba106c2630a95e959e4342e50a55ea1a8`
 
 Only the integrity extension is in use. [Inputs](rcs.json) make recurring link checks reproducible. Reconsider if maintenance exceeds discovery value. Remove through the migration guide and retain manual checks. No index, map or scoped contract is needed here.
 
