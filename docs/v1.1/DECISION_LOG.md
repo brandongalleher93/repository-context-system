@@ -9,6 +9,12 @@ The project owner approved Option C for RD-01 through RD-05 in the consolidated 
 - **Trade-offs and consequences.** More provenance checks and occasional stops. Apply [instruction security](../../RCS_SPECIFICATION.md) to native loaders and Git inspection. Never execute untrusted commands. The checker hashes source internally. Host load order cannot be guaranteed.
 - **Revisit** on loader changes, instruction bypass or missed parent rules. Evidence comes from the four [adversarial cases](../../tools/test_compat.py) and fresh walks, not structural success.
 
+### RD-01 operating boundary · Owner approved after M01 review at 323897a
+
+Keep hosted Codex and the local CLI in scope for verification. Require verified instructions and protected Git from the first inspection. If trust, effective instructions or permissions are uncertain, isolate read-only and stop affected changes. Exclude the tested local Codex CLI 0.172.0-alpha.2 / Qwen2.5-Coder-1.5B-Instruct Q4_K_M setup from autonomous conflicting-scope work. This is an operating restriction, not certification of other configurations.
+
+The [deployment checks](RESEARCH.md) found unsafe approval despite complete input, and writable shells did not enforce project-specific approval. Unrestricted use would rely on model compliance alone. Dropping both deployments would discard useful manual workflows. Isolation costs setup time and may block legitimate work. Revisit per deployment after verifying instruction delivery, allowed and prohibited actions under matched permissions, first Git arguments and write effects. Require independent reassessment before lifting restrictions.
+
 ## RD-02 — Independent extensions · APPROVED · Option C
 
 - **Context and alternatives.** DEC-RCS-010 bundled unrelated needs. Considered compulsory profiles and one uniform Core with no extensions.
