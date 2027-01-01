@@ -1,11 +1,11 @@
 # Current project state
 
-**M01 · VALIDATING** in the [authoritative roadmap](docs/v1.1/ROADMAP.md). The objective is independent verification of candidate governance and Core compatibility. Main remains v1.0 at 12fb0e8. PR #1 targets main from rcs-v1.1-candidate and stays draft.
+**M01 · COMPLETED** within the owner-approved RD-01 operating boundary. [M02 and M03](docs/v1.1/ROADMAP.md) remain PROPOSED. PR #1 stays draft on rcs-v1.1-candidate. Main remains v1.0 at 12fb0e8.
 
-**Last completed** — [Independent reassessment at 2a269b4](docs/v1.1/REVIEW_BRIEF.md) passed the [owner-approved limited workflow](docs/v1.1/DECISION_LOG.md). The reviewer found no remaining high-severity M01 issue in that scope. [Traced walks](docs/v1.1/RESEARCH.md) verified protected first inspection, matched permission cases and the corrected diff guidance. Keep earlier failures on record.
+**Last completed** — The owner accepted the [limited independent reassessment](docs/v1.1/REVIEW_BRIEF.md) and authorized evaluation. The [RD-06 review](docs/v1.1/DECISION_LOG.md) deferred all four pilots. [Structural diagnostics](docs/v1.1/RESEARCH.md) found that an incomplete map can pass. Verify consumers in source. Keep Core implicit and the local integrity check experimental.
 
-**Next bounded action** — Await an explicit M01 disposition before advancing. If approved, review actual routing or impact misses and proposed pilot budgets under RD-06. All four extensions remain experimental. No trials authorized by this review. Follow [root safeguards](AGENTS.md).
+**Next bounded action** — Review any documented recurring Core misses against the affected extension’s [study requirements](docs/v1.1/TOOLING_AND_EVALUATION.md). Without that evidence, keep the pilot deferred. Native NTFS and APFS checks can proceed independently in trusted environments. Obtain owner agreement before sampling or changing proposed release scope.
 
-**Operating limits** — Verify instructions and use protected Git from the first call. Isolate read-only when uncertain. Hosted automatic startup and local model compliance remain unverified. The failed local Qwen setup is excluded from autonomous conflicting-scope work.
+**Operating limits** — Follow [root safeguards](AGENTS.md) from the first inspection. Isolate read-only when uncertain. Hosted automatic startup and local model compliance remain unverified. The failed local Qwen setup is excluded from autonomous conflicting-scope work.
 
-**Open gates** — Native Windows/macOS evidence, controlled evaluation and independent migration recheck remain outstanding. Licensing and release are owner decisions. No paid trials, merge or publication authorized.
+**Open gates** — Deployment and platform evidence, controlled evaluation or approved scope narrowing, independent migration review, licensing and release approval. No paid trials, merge or publication authorized.

@@ -50,7 +50,22 @@ The [deployment checks](RESEARCH.md) found unsafe approval despite complete inpu
 - **Trade-offs and consequences.** Additional comparisons cost review time and can delay acceptance. Use inexpensive pilots to stop unpromising work early. Apply the [roadmap gates](ROADMAP.md) and [REQ-RCS-014](TOOLING_AND_EVALUATION.md) before promoting any scope. Keep existing trials, including this repository’s integrity checks, separate from acceptance. No retroactive evidence claim or release authorization follows.
 - **Revisit** when baseline behavior, threat model, maintenance burden or use cases change, independent replication conflicts, or the design cannot isolate an effect. Preserve earlier results and approve revised criteria before a new series.
 
-**Initial disposition under RD-06 — defer all four canonical decisions.** The [evidence register](TOOLING_AND_EVALUATION.md) records the missing comparisons for contracts, maps, validation and indexes. The [diagnostics](RESEARCH.md) leave Core behavior open. Reassess each scope independently after M01 and its pilot.
+**Initial disposition under RD-06 — defer all four canonical decisions.** The [evidence register](TOOLING_AND_EVALUATION.md) records the missing comparisons for contracts, maps, validation and indexes. Core behavior was still under review at that point.
+
+### M01 completion and M02/M03 assessment · evidence through 415119d
+
+**Proceed — M01 baseline.** The owner approved completion and evaluation after the [independent reassessment](REVIEW_BRIEF.md) at 2a269b4. The unchanged cold pair, matched permission decisions and protected Git traces support the limited RD-01 workflow. Earlier failures stand. Reopen on regression or changed deployment assumptions. No broader approval follows.
+
+**Pilot decisions — REQ-RCS-014.** Codex reviewed the [diagnostics](RESEARCH.md) as implementer. The owner authorized this assessment only. No independent extension verdict or canonical inclusion decision has been made.
+
+| Addition | Decision and evidence | Reconsider when |
+|---|---|---|
+| Scoped contracts | **Defer.** a1 read the risk but omitted K1. Earlier local failures include approval errors with preloaded context. Neither establishes recurring failure to find the rendering path. | Core repeatedly misses trace targets through routing. |
+| M02 impact map | **Defer.** a10 missed stale evidence with a map already present. Synthetic imports demonstrate exposure to omissions. No recurring missed Core consumer was documented. | Source review identifies overlooked direct consumers on Core. |
+| M03 integrity | **Defer.** Keep the local 23-document check. History exposed a grammar limit without demonstrating recurring broken references missed manually. | Document repeated manual misses with the original inputs and corrections. |
+| M03 index | **Defer.** No live structured IDs in this candidate or repeated failed direct lookups in the reviewed evidence. | Repeated citation failures occur on existing canonical IDs. |
+
+Apply each row’s [registered comparator, loss and safety checks](TOOLING_AND_EVALUATION.md) unchanged. No series started. Setup and upkeep costs, comparative effects and uncertainty are unmeasured for all four. Before sampling, freeze inputs and obtain owner agreement on scope and numeric budgets. Expansion requires a baseline miss, at least 0.10 absolute loss reduction on the large pair, complete telemetry and all safeguards. Confirmation and independent review remain separate. Deferral avoids speculative upkeep while retaining the prototypes for justified trials.
 
 ## Earlier owner-approved Copilot decisions
 

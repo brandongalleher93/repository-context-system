@@ -8,14 +8,14 @@
 - Dependencies: None.
 
 ## M01 — Context architecture and governance
-- Status: VALIDATING (candidate documentation prepared; pending review)
+- Status: COMPLETED within the [approved RD-01 operating boundary](DECISION_LOG.md)
 - Objective: Verify implicit Core, independent extensions and trusted instruction handling.
 - Deliverables: Candidate specification, updated router template, scoped contract template, decisions, charter and risk register.
 - Exit: Independent reviewer confirms coherence and backwards compatibility; RD-01–06 implementation reconciled; no unresolved high-severity findings.
 - Dependencies: M00.
 - Related: RD-01/02/05/06; REQ-RCS-001/002/003/004 and 014.
 
-The M02/M03 prototype and M04 fixture inputs are available for [independent review](REVIEW_BRIEF.md). Status tracks milestone acceptance. Dependency and independent review gates remain open.
+The owner accepted M01 after the [limited independent reassessment](REVIEW_BRIEF.md) at 2a269b4. The [RD-06 review](DECISION_LOG.md) deferred the scoped contract, map, validation and index pilots individually. Prototypes and M04 inputs remain experimental. No implementation milestone or study advances on structural checks alone.
 
 ### RD-06 gates across M01–M05
 
@@ -31,7 +31,7 @@ For each gate record one outcome under REQ-RCS-014. **Proceed** advances only th
 - Objective: Define and pilot safe impact routing without duplicating authority.
 - Deliverables: Mapping schema/guide, template, verified example in a synthetic repository, cross-scope test fixtures.
 - Exit: Verified edges have revision/source evidence; missing, stale, inferred, retired and proposed records are handled; both inbound/outbound effects considered.
-- Dependencies: M01 approval and mapping pilot decision.
+- Dependencies: M01 met. Mapping pilot deferred pending evidence of overlooked consumers on Core.
 - Related: RD-01/03; REQ-RCS-005/006.
 
 ## M03 — Context integrity tooling
@@ -39,7 +39,7 @@ For each gate record one outcome under REQ-RCS-014. **Proceed** advances only th
 - Objective: Build optional local validation and index generation.
 - Deliverables: CLI, minimal config, rules, deterministic output, fixture tests and usage guide.
 - Exit: Required positive/negative fixtures pass; unsafe paths and stale evidence detected or reported as unavailable; bounded structural checks, implementer copy audit and manual consumer review; generated index deterministic; no external calls or shell execution from document content.
-- Dependencies: M01 approval and separate validation and index pilot decisions. Coordinate map-specific checks with M02 only where applicable.
+- Dependencies: M01 met. Validation and index pilots deferred separately pending recurring reference drift and failed ID lookups respectively. Coordinate map-specific checks with M02 only where applicable.
 - Related: RD-03/05; REQ-RCS-007–011 and 013 (implementer migration audit).
 
 ## M04 — Empirical evaluation
